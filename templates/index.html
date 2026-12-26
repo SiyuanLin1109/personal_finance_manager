@@ -7,6 +7,7 @@
   <link rel="icon" href="{{ url_for('static', filename='ledger.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/ledger.css') }}">
   <script defer src="{{ url_for('static', filename='js/month.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/entry.js') }}"></script>
   <script defer src="{{ url_for('static', filename='vendor/echarts/echarts.min.js') }}"></script>
 </head>
 <body>
@@ -40,9 +41,57 @@
           <button type="button" id="this-month">回到本月</button>
         </div>
       </nav>
-      <button type="button" class="add" disabled title="记账功能尚未开放">记一笔</button>
+      <button type="button" class="add" id="add-entry" aria-haspopup="dialog">记一笔</button>
     </div>
   </header>
+
+  <dialog id="entry-dialog" aria-labelledby="entry-heading" aria-describedby="entry-status">
+    <div class="heading">
+      <h2 id="entry-heading">记一笔</h2>
+      <button type="button" id="close-entry" aria-label="关闭记账表单">×</button>
+    </div>
+    <form id="entry-form" novalidate autocomplete="off">
+      <fieldset id="entry-fields" disabled>
+        <div class="directions" role="radiogroup" aria-label="收支方向">
+          <label><input type="radio" name="direction" value="expense" checked><span>支出</span></label>
+          <label><input type="radio" name="direction" value="income"><span>收入</span></label>
+        </div>
+        <div class="entry-field">
+          <label for="amount">金额（元）</label>
+          <div class="amount-box">
+            <span aria-hidden="true">¥</span>
+            <input id="amount" name="amount_yuan" type="text" inputmode="decimal"
+                   placeholder="0.00" required aria-describedby="amount-error">
+          </div>
+          <p class="field-error" id="amount-error"></p>
+        </div>
+        <div class="entry-field">
+          <label for="occurred-on">发生日期</label>
+          <input id="occurred-on" name="occurred_on" type="date" min="0001-01-01"
+                 required aria-describedby="date-error">
+          <p class="field-error" id="date-error"></p>
+        </div>
+        <div class="entry-options">
+          <div class="entry-field">
+            <label for="category" id="category-label">消费类别</label>
+            <select id="category" name="category_id" required aria-describedby="category-error"></select>
+            <p class="field-error" id="category-error"></p>
+          </div>
+          <div class="entry-field">
+            <label for="channel" id="channel-label">支付方式</label>
+            <select id="channel" name="channel_id" required aria-describedby="channel-error"></select>
+            <p class="field-error" id="channel-error"></p>
+          </div>
+        </div>
+      </fieldset>
+      <div class="entry-actions">
+        <p id="entry-status" role="status"></p>
+        <button type="button" id="cancel-entry">取消</button>
+        <button type="button" id="retry-entry" hidden>重新加载</button>
+        <button type="submit" id="check-entry" disabled>检查输入</button>
+      </div>
+    </form>
+  </dialog>
 
   <main class="container">
     <!-- 本阶段只展示空账本布局，不读取或写入收支、预算和设置。 -->

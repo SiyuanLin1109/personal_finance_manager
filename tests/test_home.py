@@ -1,4 +1,4 @@
-"""T04 首页与本机资源检查。月份交互另在浏览器验证。"""
+"""T04、T09 首页结构及本机资源检查。月份和记账表单交互另在浏览器验证。"""
 
 import unittest
 from datetime import date
@@ -8,12 +8,19 @@ from unittest.mock import patch
 from app import create_app
 
 
-class ResourceParser(HTMLParser):
+class HomeParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.urls = set()
+        self.by_id = {}
+        self.directions = []
 
     def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if "id" in attributes:
+            self.by_id[attributes["id"]] = attributes
+        if tag == "input" and attributes.get("name") == "direction":
+            self.directions.append(attributes)
         for name, value in attrs:
             if name in ("src", "href"):
                 self.urls.add(value)
@@ -23,6 +30,8 @@ class HomeTests(unittest.TestCase):
     def setUp(self):
         app = create_app({"TESTING": True, "DATABASE": ":memory:"})
         self.client = app.test_client()
+        self.page = HomeParser()
+        self.page.feed(self.client.get("/").text)
 
     @patch("app.date")
     def test_month_uses_local_date_on_each_request(self, local_date):
@@ -34,13 +43,32 @@ class HomeTests(unittest.TestCase):
                 self.assertIn(f'datetime="{today:%Y-%m}"', page.text)
                 self.assertIn(f"{today.year} 年 {today.month} 月", page.text)
 
+    def test_entry_dialog_and_default_direction(self):
+        self.assertNotIn("disabled", self.page.by_id["add-entry"])
+        self.assertIn(self.page.by_id["entry-dialog"]["aria-labelledby"], self.page.by_id)
+        choices = self.page.directions
+        self.assertEqual([item["value"] for item in choices], ["expense", "income"])
+        self.assertEqual([item["value"] for item in choices if "checked" in item], ["expense"])
+
+    def test_required_entry_fields_have_error_targets(self):
+        for field_id, name in (
+            ("amount", "amount_yuan"), ("occurred-on", "occurred_on"),
+            ("category", "category_id"), ("channel", "channel_id"),
+        ):
+            with self.subTest(name=name):
+                field = self.page.by_id[field_id]
+                self.assertEqual(field["name"], name)
+                self.assertIn("required", field)
+                self.assertIn(field["aria-describedby"], self.page.by_id)
+        self.assertEqual(self.page.by_id["amount"]["type"], "text")
+        self.assertEqual(self.page.by_id["occurred-on"]["type"], "date")
+
     def test_local_resources(self):
-        parser = ResourceParser()
-        parser.feed(self.client.get("/").text)
-        self.assertIn("/static/vendor/echarts/echarts.min.js", parser.urls)
-        self.assertIn("/static/css/ledger.css", parser.urls)
-        self.assertIn("/static/js/month.js", parser.urls)
-        for url in parser.urls:
+        self.assertIn("/static/vendor/echarts/echarts.min.js", self.page.urls)
+        self.assertIn("/static/css/ledger.css", self.page.urls)
+        self.assertIn("/static/js/month.js", self.page.urls)
+        self.assertIn("/static/js/entry.js", self.page.urls)
+        for url in self.page.urls:
             with self.subTest(url=url):
                 self.assertTrue(url.startswith("/static/"))
                 response = self.client.get(url)
