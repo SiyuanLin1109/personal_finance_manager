@@ -10,6 +10,7 @@ from validation import (
     ValidationError,
     validate_direction,
     validate_entry,
+    validate_id,
     validate_month,
     validate_option_name,
 )
@@ -115,6 +116,54 @@ def add_entry():
 
     month = entry["occurred_on"][:7]
     return {"ok": True, "data": {"id": cursor.lastrowid, "affected_months": [month]}}, 201
+
+
+@ledger_api.put("/entries/<entry_id>")
+@ledger_api.delete("/entries/<entry_id>")
+def change_entry(entry_id: str):
+    """按原编号更正或删除收支，按原月、新月的顺序返回受影响月份。"""
+    # 路径参数是文本。先限制十进制位数，再复用 SQLite 正整数范围校验。
+    if len(entry_id) > 19 or not entry_id.isascii() or not entry_id.isdecimal():
+        raise ValidationError("id", "编号必须是有效的正整数")
+    record_id = validate_id(int(entry_id), "id")
+    data = _request_data() if request.method == "PUT" else None
+
+    with get_db() as connection:
+        # 先取得写事务，确保读取的原月份与实际修改或删除的记录一致。
+        connection.execute("BEGIN IMMEDIATE")
+        original = connection.execute(
+            "SELECT direction, occurred_on FROM entries WHERE id = ?", (record_id,)
+        ).fetchone()
+        if original is None:
+            return {
+                "ok": False,
+                "error": {"code": "ENTRY_NOT_FOUND", "field": "id", "message": "该笔收支已不存在"},
+            }, 404
+
+        months = [original["occurred_on"][:7]]
+        if request.method == "DELETE":
+            cursor = connection.execute("DELETE FROM entries WHERE id = ?", (record_id,))
+        else:
+            entry = validate_entry(connection, data)
+            if entry["direction"] != original["direction"]:
+                raise ValidationError("direction", "更正时不能变更收支方向")
+            cursor = connection.execute(
+                """
+                UPDATE entries
+                SET occurred_on = :occurred_on, amount_cents = :amount_cents,
+                    category_id = :category_id, channel_id = :channel_id
+                WHERE id = :id
+                """,
+                {**entry, "id": record_id},
+            )
+            new_month = entry["occurred_on"][:7]
+            if new_month != months[0]:
+                months.append(new_month)
+
+        if cursor.rowcount != 1:
+            raise sqlite3.DatabaseError("收支变更行数异常")
+
+    return {"ok": True, "data": {"id": record_id, "affected_months": months}}
 
 
 def query_month_entries(connection: sqlite3.Connection, month: str) -> list[dict]:

@@ -1,4 +1,4 @@
-"""T08 收支保存及月度明细测试。每项使用独立临时账本。"""
+"""T08、T11 收支保存、更正、删除及月度明细测试。每项使用独立临时账本。"""
 
 import unittest
 from datetime import date, timedelta
@@ -151,3 +151,147 @@ class EntryTests(unittest.TestCase):
         self.assertEqual(response.json["error"]["code"], "STORAGE_ERROR")
         self.assertNotIn("private storage details", response.get_data(as_text=True))
         self.assertEqual(self.entries("2024-02"), before)
+
+    def assert_changed(self, response, entry_id, months):
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, {
+            "ok": True, "data": {"id": entry_id, "affected_months": months},
+        })
+
+    def test_same_month_correction_keeps_id_and_reports_month_once(self):
+        form = self.form("2024-03-31", "12.50")
+        entry_id = self.save(form)
+        form["amount_yuan"] = "25.00"
+        for _ in range(2):
+            response = self.client.put(f"{ENTRIES}/{entry_id}", json=form)
+            self.assert_changed(response, entry_id, ["2024-03"])
+        row, = self.entries("2024-03")
+        self.assertEqual((row["id"], row["amount_cents"]), (entry_id, 2500))
+
+    def test_move_expense_and_change_all_four_fields(self):
+        entry_id = self.save(self.form("2024-03-31", "80"))
+        updated = self.form("2024-04-01", "60", category="交通", channel="支付宝")
+        response = self.client.put(f"{ENTRIES}/{entry_id}", json=updated)
+        self.assert_changed(response, entry_id, ["2024-03", "2024-04"])
+        self.assertEqual(self.entries("2024-03"), [])
+        row, = self.entries("2024-04")
+        self.assertEqual(row, {
+            "id": entry_id, "direction": "expense", "occurred_on": "2024-04-01",
+            "amount_cents": 6000, "category_id": updated["category_id"],
+            "category_name": "交通", "channel_id": updated["channel_id"], "channel_name": "支付宝",
+        })
+        self.assert_changed(self.client.delete(f"{ENTRIES}/{entry_id}"), entry_id, ["2024-04"])
+        self.assertEqual(self.entries("2024-04"), [])
+
+    def test_income_moves_back_across_year_then_is_deleted(self):
+        entry_id = self.save(self.form("2024-01-01", "600", "income", "兼职", "银行卡"))
+        path = f"{ENTRIES}/{entry_id}"
+        updated = self.form("2023-12-31", "800", "income", "奖金", "微信支付")
+        self.assert_changed(self.client.put(path, json=updated), entry_id, ["2024-01", "2023-12"])
+        self.assertEqual(self.entries("2024-01"), [])
+        row, = self.entries("2023-12")
+        self.assertEqual((row["id"], row["direction"], row["amount_cents"]), (entry_id, "income", 80000))
+        self.assertEqual((row["category_name"], row["channel_name"]), ("奖金", "微信支付"))
+        self.assert_changed(self.client.delete(path), entry_id, ["2023-12"])
+        self.client = create_app(self.config).test_client()
+        self.assertEqual(self.entries("2023-12"), [])
+        self.assertEqual(self.entries("2024-01"), [])
+
+    def test_delete_only_target_and_reject_stale_requests(self):
+        travel = self.save(self.form("2024-03-08", "8", category="交通"))
+        meal = self.form("2024-03-08", "12")
+        meal_id = self.save(meal)
+        path = f"{ENTRIES}/{travel}"
+        self.assert_changed(self.client.delete(path), travel, ["2024-03"])
+        for response in (self.client.delete(path), self.client.put(path, json=meal)):
+            self.assertEqual(response.status_code, 404)
+            self.assertFalse(response.json["ok"])
+            self.assertEqual(response.json["error"]["code"], "ENTRY_NOT_FOUND")
+            self.assertEqual(response.json["error"]["field"], "id")
+        row, = self.entries("2024-03")
+        self.assertEqual((row["id"], row["amount_cents"]), (meal_id, 1200))
+
+    def test_invalid_path_ids_cannot_change_entries(self):
+        form = self.form("2024-03-31", "12.50")
+        self.save(form)
+        before = self.entries("2024-03")
+        for value in ("0", "-1", "abc", "1.0", "１", str(2**63), "9" * 100):
+            path = f"{ENTRIES}/{value}"
+            for response in (self.client.put(path, json=form), self.client.delete(path)):
+                with self.subTest(value=value, method=response.request.method):
+                    self.assertEqual(response.status_code, 422)
+                    self.assertEqual(response.json["error"]["field"], "id")
+        self.assertEqual(self.entries("2024-03"), before)
+
+    def test_invalid_edits_preserve_original_fields(self):
+        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+        for direction, other in (("expense", "income"), ("income", "expense")):
+            original = self.form("2024-03-31", "12.50", direction, "其他")
+            entry_id = self.save(original)
+            path = f"{ENTRIES}/{entry_id}"
+            before = self.entries("2024-03")
+            form = self.form("2024-04-01", "15", direction, "其他")
+            cases = [(key, {k: v for k, v in form.items() if k != key}) for key in form]
+            cases.extend([
+                ("direction", self.form("2024-04-01", "15", other, "其他")),
+                ("occurred_on", {**form, "occurred_on": tomorrow}),
+                ("occurred_on", {**form, "occurred_on": "2024-02-30"}),
+                ("amount_yuan", {**form, "amount_yuan": "1.234"}),
+                ("category_id", {**form, "category_id": self.categories[other, "其他"]}),
+                ("channel_id", {**form, "channel_id": 99999}),
+            ])
+            for field, data in cases:
+                with self.subTest(direction=direction, field=field):
+                    response = self.client.put(path, json=data)
+                    self.assertEqual(response.status_code, 422)
+                    self.assertEqual(response.json["error"]["code"], "INVALID_FIELD")
+                    self.assertEqual(response.json["error"]["field"], field)
+            broken = self.client.put(path, data="{", content_type="application/json")
+            self.assertEqual(broken.status_code, 400)
+            self.assertEqual(broken.json["error"]["code"], "INVALID_JSON")
+            self.assertEqual(self.entries("2024-03"), before)
+            self.assertEqual(self.entries("2024-04"), [])
+
+    def test_failed_cross_month_edit_rolls_back_then_retry_persists(self):
+        entry_id = self.save(self.form("2024-03-31", "12.50"))
+        before = self.entries("2024-03")
+        path = f"{ENTRIES}/{entry_id}"
+        updated = self.form("2024-04-01", "15.00")
+        with self.app.app_context():
+            get_db().execute("""
+                CREATE TRIGGER fail_edit AFTER UPDATE ON entries
+                BEGIN
+                    SELECT RAISE(FAIL, 'private storage details');
+                END
+            """)
+        response = self.client.put(path, json=updated)
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.json["error"]["code"], "STORAGE_ERROR")
+        self.assertNotIn("private storage details", response.get_data(as_text=True))
+        self.client = create_app(self.config).test_client()
+        self.assertEqual(self.entries("2024-03"), before)
+        self.assertEqual(self.entries("2024-04"), [])
+        with self.app.app_context():
+            get_db().execute("DROP TRIGGER fail_edit")
+        self.assert_changed(self.client.put(path, json=updated), entry_id, ["2024-03", "2024-04"])
+        self.client = create_app(self.config).test_client()
+        self.assertEqual(self.entries("2024-03"), [])
+        row, = self.entries("2024-04")
+        self.assertEqual((row["id"], row["amount_cents"]), (entry_id, 1500))
+
+    def test_failed_delete_preserves_original_after_restart(self):
+        entry_id = self.save(self.form("2024-03-31", "600", "income", "兼职"))
+        before = self.entries("2024-03")
+        with self.app.app_context():
+            get_db().execute("""
+                CREATE TRIGGER fail_delete AFTER DELETE ON entries
+                BEGIN
+                    SELECT RAISE(FAIL, 'private storage details');
+                END
+            """)
+        response = self.client.delete(f"{ENTRIES}/{entry_id}")
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.json["error"]["code"], "STORAGE_ERROR")
+        self.assertNotIn("private storage details", response.get_data(as_text=True))
+        self.client = create_app(self.config).test_client()
+        self.assertEqual(self.entries("2024-03"), before)
