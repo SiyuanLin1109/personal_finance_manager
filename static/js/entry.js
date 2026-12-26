@@ -1,4 +1,4 @@
-// 记账表单只读取初始化信息。检查输入时保留原文，不提交账目。
+// 自定义选项单独保存。记账表单只检查输入，不提交收支。
 const dialog = document.querySelector("#entry-dialog");
 const form = document.querySelector("#entry-form");
 const fields = form.querySelector("#entry-fields");
@@ -11,7 +11,7 @@ const channelLabel = form.querySelector("#channel-label");
 const check = form.querySelector("#check-entry");
 const retry = form.querySelector("#retry-entry");
 const status = form.querySelector("#entry-status");
-const preview = "仅检查输入，暂不保存";
+const preview = "收支仅检查，暂不保存";
 let options;
 let request;
 
@@ -110,6 +110,75 @@ function optionError(field) {
   const items = isCategory ? options.categories[form.elements.direction.value] : options.channels;
   return items.some((item) => String(item.id) === field.value) ? "" : "请重新选择" + label;
 }
+
+// 用独立对话框处理新增，避免回车触发外层收支检查或重置已填内容。
+const optionDialog = document.querySelector("#option-dialog");
+const optionForm = document.querySelector("#option-form");
+const optionName = document.querySelector("#option-name");
+const saveOption = document.querySelector("#save-option");
+const cancelOption = document.querySelector("#cancel-option");
+let optionTarget;
+
+function openOptionDialog(target) {
+  optionTarget = target;
+  const label = target.labels[0].textContent;
+  const income = form.elements.direction.value === "income";
+  const scope = target === channel ? "收入和支出共用" : (income ? "仅用于收入" : "仅用于支出");
+  document.querySelector("#option-heading").textContent = "新增" + label;
+  document.querySelector("#option-hint").textContent = scope + "，保存后可在账本中重复使用。";
+  optionForm.reset();
+  setError(optionName, "");
+  optionDialog.showModal();
+}
+
+document.querySelector("#add-category").addEventListener("click", () => openOptionDialog(category));
+document.querySelector("#add-channel").addEventListener("click", () => openOptionDialog(channel));
+optionName.addEventListener("input", () => setError(optionName, ""));
+cancelOption.addEventListener("click", () => optionDialog.close());
+optionDialog.addEventListener("cancel", (event) => {
+  if (saveOption.disabled) event.preventDefault();
+});
+
+optionForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (saveOption.disabled) return;
+  const isCategory = optionTarget === category;
+  const direction = form.elements.direction.value;
+  const body = { name: optionName.value };
+  if (isCategory) body.direction = direction;
+
+  // 交由后端统一去首尾空白并查重。成功前不改变列表和当前选项。
+  optionName.readOnly = cancelOption.disabled = saveOption.disabled = true;
+  saveOption.textContent = "保存中…";
+  try {
+    const response = await fetch(isCategory ? "/api/categories" : "/api/channels", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(12000)
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) {
+      setError(optionName, result.error?.message || "选项保存失败，请重试");
+      return;
+    }
+
+    const item = result.data;
+    const items = isCategory ? options.categories[direction] : options.channels;
+    items.push(item);
+    optionTarget.add(new Option(item.name, item.id, false, true));
+    setError(optionTarget, "");
+    optionDialog.close();
+    optionTarget.focus();
+    showStatus("已新增并选中" + optionTarget.labels[0].textContent, "success");
+  } catch {
+    setError(optionName, "无法确认保存结果，请重新打开记账表单核对");
+  } finally {
+    optionName.readOnly = cancelOption.disabled = saveOption.disabled = false;
+    saveOption.textContent = "保存并选中";
+    if (optionDialog.open) optionName.focus();
+  }
+});
 
 document.querySelector("#add-entry").addEventListener("click", () => {
   form.reset();

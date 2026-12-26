@@ -70,10 +70,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .add::before { content: "+"; margin-right: 8px; font-size: 20px; }
-.add:hover, #check-entry:enabled:hover, #retry-entry:hover { background: #105a59; }
+.add:hover, .entry-actions button:not(.cancel):enabled:hover { background: #105a59; }
 
 /* V01 记账弹窗。小窗口内允许弹窗自身滚动。 */
-#entry-dialog {
+#entry-dialog, #option-dialog {
   width: min(492px, 100% - 32px);
   max-height: calc(100dvh - 32px);
   border: 0;
@@ -84,7 +84,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 #entry-dialog::backdrop { background: #162f4766; }
-#entry-heading { font-size: 22px; }
+#entry-heading, #option-heading { font-size: 22px; }
 #close-entry {
   width: 36px;
   height: 36px;
@@ -208,9 +208,32 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   background: var(--teal);
 }
 
-#check-entry:disabled { opacity: .6; }
-#cancel-entry { width: 104px; background: white; color: var(--ink); border: 1px solid #bdcdd6; }
-#cancel-entry:hover { background: #f3f7f9; }
+.entry-actions button:disabled { opacity: .6; }
+.entry-actions .cancel { width: 104px; background: white; color: var(--ink); border: 1px solid #bdcdd6; }
+.entry-actions .cancel:enabled:hover { background: #f3f7f9; }
+
+/* 自定义选项与收支分别保存。 */
+.option-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -4px 0 6px;
+}
+
+.option-heading label { margin: 0; }
+.option-heading button {
+  color: var(--teal);
+  font-size: 15px;
+  font-weight: bold;
+  padding: 4px 6px;
+}
+
+.option-heading button::before { content: "+"; margin-right: 4px; }
+.option-heading button:enabled:hover { background: #edf7f5; }
+#option-dialog { width: min(420px, 100% - 32px); }
+#option-dialog::backdrop { background: #162f474d; }
+#option-hint { color: var(--muted); font-size: 15px; margin: 8px 0 22px; }
+#option-dialog .entry-actions { justify-content: flex-end; margin-top: 26px; padding-top: 22px; }
 
 /* 月份导航与原生弹出层 */
 .month-nav {

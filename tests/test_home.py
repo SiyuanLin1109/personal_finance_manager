@@ -1,4 +1,4 @@
-"""T04、T09 首页结构及本机资源检查。月份和记账表单交互另在浏览器验证。"""
+"""T04、T09、T10 首页结构及本机资源检查。月份和表单交互另在浏览器验证。"""
 
 import unittest
 from datetime import date
@@ -62,6 +62,26 @@ class HomeTests(unittest.TestCase):
                 self.assertIn(field["aria-describedby"], self.page.by_id)
         self.assertEqual(self.page.by_id["amount"]["type"], "text")
         self.assertEqual(self.page.by_id["occurred-on"]["type"], "date")
+
+    def test_add_option_buttons_do_not_submit_entry(self):
+        for target in ("category", "channel"):
+            with self.subTest(target=target):
+                button = self.page.by_id[f"add-{target}"]
+                self.assertEqual(button["type"], "button")
+                self.assertEqual(button["aria-haspopup"], "dialog")
+                self.assertIn(f"{target}-label", button["aria-labelledby"].split())
+
+    def test_option_dialog_name_and_error_feedback(self):
+        controls = self.page.by_id
+        dialog = controls["option-dialog"]
+        self.assertIn(dialog["aria-labelledby"], controls)
+        self.assertIn(dialog["aria-describedby"], controls)
+        field = controls["option-name"]
+        self.assertEqual(field["name"], "name")
+        self.assertIn("required", field)
+        self.assertEqual(controls[field["aria-describedby"]]["role"], "alert")
+        self.assertEqual(controls["cancel-option"]["type"], "button")
+        self.assertEqual(controls["save-option"]["type"], "submit")
 
     def test_local_resources(self):
         self.assertIn("/static/vendor/echarts/echarts.min.js", self.page.urls)

@@ -73,12 +73,20 @@
         </div>
         <div class="entry-options">
           <div class="entry-field">
-            <label for="category" id="category-label">消费类别</label>
+            <div class="option-heading">
+              <label for="category" id="category-label">消费类别</label>
+              <button type="button" id="add-category" aria-haspopup="dialog"
+                      aria-labelledby="add-category category-label">新增</button>
+            </div>
             <select id="category" name="category_id" required aria-describedby="category-error"></select>
             <p class="field-error" id="category-error"></p>
           </div>
           <div class="entry-field">
-            <label for="channel" id="channel-label">支付方式</label>
+            <div class="option-heading">
+              <label for="channel" id="channel-label">支付方式</label>
+              <button type="button" id="add-channel" aria-haspopup="dialog"
+                      aria-labelledby="add-channel channel-label">新增</button>
+            </div>
             <select id="channel" name="channel_id" required aria-describedby="channel-error"></select>
             <p class="field-error" id="channel-error"></p>
           </div>
@@ -86,9 +94,26 @@
       </fieldset>
       <div class="entry-actions">
         <p id="entry-status" role="status"></p>
-        <button type="button" id="cancel-entry">取消</button>
+        <button type="button" class="cancel" id="cancel-entry">取消</button>
         <button type="button" id="retry-entry" hidden>重新加载</button>
         <button type="submit" id="check-entry" disabled>检查输入</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="option-dialog" aria-labelledby="option-heading" aria-describedby="option-hint">
+    <h2 id="option-heading">新增选项</h2>
+    <p id="option-hint"></p>
+    <form id="option-form" novalidate autocomplete="off">
+      <div class="entry-field">
+        <label for="option-name">名称</label>
+        <input id="option-name" name="name" type="text" required autofocus
+               aria-describedby="option-error">
+        <p class="field-error" id="option-error" role="alert"></p>
+      </div>
+      <div class="entry-actions">
+        <button type="button" class="cancel" id="cancel-option">取消</button>
+        <button type="submit" id="save-option">保存并选中</button>
       </div>
     </form>
   </dialog>
