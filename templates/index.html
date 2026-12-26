@@ -121,6 +121,32 @@
     </form>
   </dialog>
 
+  <dialog id="delete-dialog" aria-labelledby="delete-heading"
+          aria-describedby="delete-details delete-amount">
+    <div class="delete-title">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r="18" fill="#fce8eb"/>
+        <path d="M9 13h18m-14 0V9h10v4m-12 0 1 12h12l1-12m-9 3v6m4-6v6"
+              fill="none" stroke="#b42f3d" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <h2 id="delete-heading">确认删除这笔收支？</h2>
+    </div>
+    <div class="delete-summary">
+      <p id="delete-details"></p>
+      <strong id="delete-amount"></strong>
+    </div>
+    <div class="entry-actions">
+      <p id="delete-error" role="alert"></p>
+      <button type="button" class="cancel" id="cancel-delete" autofocus>取消</button>
+      <button type="button" id="confirm-delete">确认删除</button>
+    </div>
+  </dialog>
+
+  <template id="entry-actions">
+    <button type="button" data-action="edit" aria-haspopup="dialog">编辑</button>
+    <button type="button" data-action="delete" aria-haspopup="dialog">删除</button>
+  </template>
+
   <main class="container">
     <!-- T13 接入明细，统计区域在各自的任务中接入。 -->
     <section class="summary" aria-label="月度收支">
@@ -179,11 +205,11 @@
         <thead>
           <tr>
             <th>发生日期</th><th>方向</th><th>类别</th>
-            <th>收付款方式</th><th>金额</th>
+            <th>收付款方式</th><th>金额</th><th>操作</th>
           </tr>
         </thead>
         <tbody id="entry-list" aria-busy="true">
-          <tr><td colspan="5">正在加载明细…</td></tr>
+          <tr><td colspan="6">正在加载明细…</td></tr>
         </tbody>
       </table>
     </section>

@@ -1,4 +1,4 @@
-"""T04、T09、T10、T13 首页结构及本机资源检查。交互另在浏览器验证。"""
+"""T04、T09、T10、T13、T14 首页结构及本机资源检查。交互另在浏览器验证。"""
 
 import unittest
 from datetime import date
@@ -14,6 +14,7 @@ class HomeParser(HTMLParser):
         self.urls = set()
         self.by_id = {}
         self.directions = []
+        self.actions = {}
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
@@ -21,6 +22,8 @@ class HomeParser(HTMLParser):
             self.by_id[attributes["id"]] = attributes
         if tag == "input" and attributes.get("name") == "direction":
             self.directions.append(attributes)
+        if tag == "button" and "data-action" in attributes:
+            self.actions[attributes["data-action"]] = attributes
         for name, value in attrs:
             if name in ("src", "href"):
                 self.urls.add(value)
@@ -91,6 +94,25 @@ class HomeTests(unittest.TestCase):
         self.assertIn("hidden", controls["reload-entries"])
         self.assertEqual(controls["ledger-status"]["role"], "status")
         self.assertEqual(controls["entry-list"]["aria-busy"], "true")
+
+    def test_entry_actions_open_dialogs_without_submitting(self):
+        self.assertIn("entry-actions", self.page.by_id)
+        self.assertEqual(set(self.page.actions), {"edit", "delete"})
+        for button in self.page.actions.values():
+            self.assertEqual(button["type"], "button")
+            self.assertEqual(button["aria-haspopup"], "dialog")
+
+    def test_delete_dialog_describes_target_and_defaults_to_cancel(self):
+        controls = self.page.by_id
+        dialog = controls["delete-dialog"]
+        self.assertIn(dialog["aria-labelledby"], controls)
+        self.assertEqual(dialog["aria-describedby"].split(), ["delete-details", "delete-amount"])
+        for target in dialog["aria-describedby"].split():
+            self.assertIn(target, controls)
+        self.assertEqual(controls["delete-error"]["role"], "alert")
+        self.assertIn("autofocus", controls["cancel-delete"])
+        self.assertNotIn("autofocus", controls["confirm-delete"])
+        self.assertEqual(controls["confirm-delete"]["type"], "button")
 
     def test_month_and_entry_modules_share_local_details_script(self):
         for name in ("month", "entry"):

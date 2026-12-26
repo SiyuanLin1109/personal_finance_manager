@@ -76,7 +76,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .add:hover, .entry-actions button:not(.cancel):enabled:hover { background: #105a59; }
 
 /* V01 记账弹窗。小窗口内允许弹窗自身滚动。 */
-#entry-dialog, #option-dialog {
+#entry-dialog, #option-dialog, #delete-dialog {
   width: min(492px, 100% - 32px);
   max-height: calc(100dvh - 32px);
   border: 0;
@@ -86,7 +86,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   box-shadow: 0 24px 68px #162f4733;
 }
 
-#entry-dialog::backdrop { background: #162f4766; }
+#entry-dialog::backdrop, #delete-dialog::backdrop { background: #162f4766; }
 #entry-heading, #option-heading { font-size: 22px; }
 #close-entry {
   width: 36px;
@@ -111,6 +111,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.directions[hidden] { display: none; }
 .directions {
   padding: 3px;
   border-radius: 10px;
@@ -237,6 +238,19 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 #option-dialog::backdrop { background: #162f474d; }
 #option-hint { color: var(--muted); font-size: 15px; margin: 8px 0 22px; }
 #option-dialog .entry-actions { justify-content: flex-end; margin-top: 26px; padding-top: 22px; }
+
+/* 删除前核对目标账目，取消是默认操作。 */
+#delete-dialog { width: min(762px, 100% - 32px); padding: 24px 30px 28px; }
+.delete-title, .delete-summary { display: flex; align-items: center; gap: 16px; }
+#delete-heading { font-size: 19px; }
+.delete-summary { justify-content: space-between; flex-wrap: wrap; margin: 16px 0 18px; }
+#delete-details { color: var(--muted); overflow-wrap: anywhere; }
+#delete-amount { margin-left: auto; font-size: 21px; white-space: nowrap; }
+#delete-dialog .entry-actions { border: 0; padding: 0; justify-content: flex-end; }
+#delete-error { flex: 1 1 180px; font-size: 15px; color: #b42f3d; }
+#delete-dialog button { height: 42px; }
+#confirm-delete { background: #b42f3d; }
+#confirm-delete:enabled:hover { background: #952632; }
 
 /* 月份导航与原生弹出层 */
 .month-nav {
@@ -410,11 +424,13 @@ th { background: #f6f9fb; color: var(--muted); font-size: 15px; font-weight: nor
 th, td { padding: 10px var(--pad); }
 th:first-child { width: 18%; }
 th:nth-child(2) { width: 12%; }
-th:nth-child(3), th:nth-child(4) { width: 23%; }
+th:nth-child(3) { width: 18%; }
+th:nth-child(4) { width: 20%; }
+th:last-child { width: 17%; }
 td { height: 58px; }
 tbody tr + tr { border-top: 1px solid var(--line); }
-td:first-child, th:last-child, td:last-child { white-space: nowrap; }
-th:last-child, td:last-child { text-align: right; }
+td:first-child, td:nth-child(5), td:last-child { white-space: nowrap; }
+th:nth-child(5), td:nth-child(5), th:last-child, td:last-child { text-align: right; }
 td:nth-child(3), td:nth-child(4) { overflow-wrap: anywhere; }
 td:nth-child(5) { font-size: 17px; font-weight: bold; }
 td[colspan] { height: 84px; text-align: center; color: var(--muted); }
@@ -430,6 +446,10 @@ td[colspan] { height: 84px; text-align: center; color: var(--muted); }
 
 .entry-type.expense { color: #405ea9; background: #edf2fe; }
 .entry-type.income { color: #167452; background: #e3f5ea; }
+.entries button { font-size: 15px; padding: 6px; }
+.entries button:hover { text-decoration: underline; }
+.entries [data-action="edit"] { color: var(--teal); font-weight: bold; }
+.entries [data-action="delete"] { color: #b42f3d; margin: 0 -6px 0 14px; }
 
 @media (max-width: 1080px) {
   :root { --gap: 14px; --pad: 16px; }

@@ -1,4 +1,4 @@
-import { loadEntries } from "./details.js";
+import { amountYuan, bindEntryActions, loadEntries } from "./details.js";
 
 const dialog = document.querySelector("#entry-dialog");
 const form = document.querySelector("#entry-form");
@@ -16,6 +16,7 @@ const retry = form.querySelector("#retry-entry");
 const status = form.querySelector("#entry-status");
 let options;
 let request;
+let editingEntry = null;
 
 function showStatus(message, state = "") {
   status.textContent = message;
@@ -67,9 +68,15 @@ async function loadOptions() {
     if (signal.aborted) return;
     if (!result.ok) throw new Error();
     options = result.data;
-    date.max = date.value = options.today;
+    date.max = options.today;
     fillOptions(channel, options.channels);
     updateDirection();
+    if (editingEntry) {
+      category.value = editingEntry.category_id;
+      channel.value = editingEntry.channel_id;
+    } else {
+      date.value = options.today;
+    }
     fields.disabled = saveEntry.disabled = false;
     showStatus("");
     amount.focus();
@@ -182,15 +189,28 @@ optionForm.addEventListener("submit", async (event) => {
   }
 });
 
-document.querySelector("#add-entry").addEventListener("click", () => {
+function openEntry(entry = null) {
+  editingEntry = entry;
   form.reset();
+  const heading = document.querySelector("#entry-heading");
+  heading.textContent = "记一笔";
+  form.querySelector(".directions").hidden = Boolean(entry);
+  if (entry) {
+    heading.textContent = entry.direction === "income" ? "编辑收入" : "编辑支出";
+    form.elements.direction.value = entry.direction;
+    amount.value = amountYuan(entry.amount_cents);
+    date.value = entry.occurred_on;
+  }
   for (const field of [amount, date, category, channel]) setError(field, "");
   options = null;
   fillOptions(channel, []);
   updateDirection();
   dialog.showModal();
   loadOptions();
-});
+}
+
+document.querySelector("#add-entry").addEventListener("click", () => openEntry());
+bindEntryActions(openEntry);
 
 closeEntry.addEventListener("click", () => dialog.close());
 cancelEntry.addEventListener("click", () => dialog.close());
@@ -230,7 +250,7 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   const body = {
-    direction: form.elements.direction.value,
+    direction: editingEntry?.direction ?? form.elements.direction.value,
     occurred_on: date.value,
     amount_yuan: amount.value,
     category_id: Number(category.value),
@@ -240,14 +260,20 @@ form.addEventListener("submit", async (event) => {
   setSaving(true);
   let result;
   try {
-    const response = await fetch("/api/entries", {
-      method: "POST",
+    const url = editingEntry ? "/api/entries/" + editingEntry.id : "/api/entries";
+    const response = await fetch(url, {
+      method: editingEntry ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(12000)
     });
     result = await response.json();
     if (!response.ok || !result.ok) {
+      if (result.error?.code === "ENTRY_NOT_FOUND") {
+        dialog.close();
+        loadEntries(result.error.message);
+        return;
+      }
       const field = form.elements.namedItem(result.error?.field);
       const message = result.error?.message || "保存失败，请重试";
       if ([amount, date, category, channel].includes(field)) {
@@ -266,7 +292,12 @@ form.addEventListener("submit", async (event) => {
     form.querySelector('[aria-invalid="true"]')?.focus();
   }
 
-  // 补录也保留当前所选月份。写入成功后关闭表单，刷新失败只重试查询。
+  // 补录和跨月更正都保留当前所选月份，刷新失败只重试查询。
   dialog.close();
-  loadEntries(result.data.affected_months[0]);
+  const months = result.data.affected_months;
+  if (editingEntry) {
+    loadEntries(months.length === 2 ? "已移至 " + months[1] : "已更正");
+  } else {
+    loadEntries("已记入 " + months[0], "已保存");
+  }
 });

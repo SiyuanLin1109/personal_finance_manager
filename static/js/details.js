@@ -3,13 +3,27 @@ const selectedMonth = document.querySelector("#selected-month");
 const list = document.querySelector("#entry-list");
 const status = document.querySelector("#ledger-status");
 const retry = document.querySelector("#reload-entries");
+const actions = document.querySelector("#entry-actions");
+const entryByRow = new WeakMap();
 const numberFormat = new Intl.NumberFormat("zh-CN");
 let requestNumber = 0;
+
+// 编辑框用无符号的十进制文本，明细和删除确认另加方向及千位分隔符。
+export function amountYuan(cents) {
+  const digits = String(cents).padStart(3, "0");
+  return digits.slice(0, -2) + "." + digits.slice(-2);
+}
+
+function signedAmount(entry) {
+  const [yuan, fraction] = amountYuan(entry.amount_cents).split(".");
+  const sign = entry.direction === "income" ? "+" : "−";
+  return sign + numberFormat.format(BigInt(yuan)) + "." + fraction;
+}
 
 function showMessage(message) {
   const row = document.createElement("tr");
   const cell = row.insertCell();
-  cell.colSpan = 5;
+  cell.colSpan = 6;
   cell.textContent = message;
   list.replaceChildren(row);
 }
@@ -34,20 +48,19 @@ function renderEntries(entries) {
     row.insertCell().textContent = entry.category_name;
     row.insertCell().textContent = entry.channel_name;
 
-    const cents = BigInt(entry.amount_cents);
-    const yuan = numberFormat.format(cents / 100n);
-    const fraction = String(cents % 100n).padStart(2, "0");
-    row.insertCell().textContent = (income ? "+" : "−") + yuan + "." + fraction;
+    row.insertCell().textContent = signedAmount(entry);
+    row.insertCell().append(actions.content.cloneNode(true));
+    entryByRow.set(row, entry);
     rows.append(row);
   }
   list.replaceChildren(rows);
 }
 
-export async function loadEntries(savedMonth) {
+export async function loadEntries(notice = "", failureNotice = notice) {
   const month = selectedMonth.dateTime;
   const current = ++requestNumber;
   status.className = "";
-  status.textContent = savedMonth ? "已记入 " + savedMonth : "";
+  status.textContent = notice;
   retry.hidden = true;
   list.setAttribute("aria-busy", "true");
   showMessage("正在加载明细…");
@@ -61,9 +74,11 @@ export async function loadEntries(savedMonth) {
     if (!response.ok) throw new Error();
     const text = await response.text();
     if (current !== requestNumber) return;
-    // SQLite 整数分可能超过 JS 安全整数范围，此时保留 JSON 中的原始数字。
+    // 保留大额整数分及行编号的原始数字，避免舍入后编辑或删除错误的记录。
     const result = JSON.parse(text, (key, value, context) => {
-      if (key === "amount_cents" && !Number.isSafeInteger(value)) return context.source;
+      if ((key === "amount_cents" || key === "id") && !Number.isSafeInteger(value)) {
+        return context.source;
+      }
       return value;
     });
     if (!result.ok || result.data.month !== month || !Array.isArray(result.data.entries)) {
@@ -73,7 +88,7 @@ export async function loadEntries(savedMonth) {
   } catch {
     if (current !== requestNumber) return;
     status.className = "failure";
-    status.textContent = savedMonth ? "已保存，明细加载失败" : "明细加载失败";
+    status.textContent = failureNotice ? failureNotice + "，明细加载失败" : "明细加载失败";
     showMessage("明细加载失败，请点击上方“重新加载”");
     retry.hidden = false;
   } finally {
@@ -83,3 +98,67 @@ export async function loadEntries(savedMonth) {
 
 // 即使刚才保存成功，也只重试读取，避免重复记账。
 retry.addEventListener("click", () => loadEntries());
+
+const deleteDialog = document.querySelector("#delete-dialog");
+const deleteError = document.querySelector("#delete-error");
+const cancelDelete = document.querySelector("#cancel-delete");
+const confirmDelete = document.querySelector("#confirm-delete");
+let deleteTarget;
+
+function openDeleteDialog(entry) {
+  deleteTarget = entry;
+  const direction = entry.direction === "income" ? "收入" : "支出";
+  document.querySelector("#delete-heading").textContent = "确认删除这笔" + direction + "？";
+  document.querySelector("#delete-details").textContent =
+    [entry.occurred_on, entry.category_name, entry.channel_name].join(" / ");
+  document.querySelector("#delete-amount").textContent = signedAmount(entry) + " 元";
+  deleteError.textContent = "";
+  deleteDialog.showModal();
+  cancelDelete.focus();
+}
+
+export function bindEntryActions(editEntry) {
+  // 表格切月后会整批换行，只在表体绑定一次，始终使用目标行的原始数据。
+  list.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+    const entry = entryByRow.get(button.closest("tr"));
+    if (button.dataset.action === "edit") editEntry(entry);
+    if (button.dataset.action === "delete") openDeleteDialog(entry);
+  });
+}
+
+cancelDelete.addEventListener("click", () => deleteDialog.close());
+deleteDialog.addEventListener("cancel", (event) => {
+  if (confirmDelete.disabled) event.preventDefault();
+});
+confirmDelete.addEventListener("click", async () => {
+  if (!deleteDialog.open || confirmDelete.disabled) return;
+  cancelDelete.disabled = confirmDelete.disabled = true;
+  confirmDelete.textContent = "删除中…";
+  deleteError.textContent = "";
+  try {
+    const response = await fetch("/api/entries/" + deleteTarget.id, {
+      method: "DELETE",
+      signal: AbortSignal.timeout(12000)
+    });
+    const result = await response.json();
+    if (result.error?.code === "ENTRY_NOT_FOUND") {
+      deleteDialog.close();
+      loadEntries(result.error.message);
+      return;
+    }
+    if (!response.ok || !result.ok) {
+      deleteError.textContent = result.error?.message || "删除失败，请重试";
+      return;
+    }
+    deleteDialog.close();
+    loadEntries("已删除");
+  } catch {
+    deleteError.textContent = "无法确认删除结果，请刷新页面核对";
+  } finally {
+    cancelDelete.disabled = confirmDelete.disabled = false;
+    confirmDelete.textContent = "确认删除";
+    if (deleteDialog.open) cancelDelete.focus();
+  }
+});
