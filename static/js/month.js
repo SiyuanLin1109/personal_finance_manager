@@ -1,3 +1,5 @@
+import { loadEntries } from "./details.js";
+
 // 页面唯一已选月份为 <time> 的 datetime，选择面板中的年份仅供浏览。
 const selectedMonth = document.querySelector("#selected-month");
 const previousMonth = document.querySelector("#previous-month");
@@ -16,6 +18,7 @@ function selectMonth(year, month) {
   previousMonth.disabled = value === "0001-01";
   nextMonth.disabled = value === "9999-12";
   picker.hidePopover();
+  loadEntries();
 }
 
 function moveMonth(step) {
@@ -66,3 +69,5 @@ document.querySelector("#this-month").addEventListener("click", () => {
   const today = new Date();
   selectMonth(today.getFullYear(), today.getMonth() + 1);
 });
+
+loadEntries();

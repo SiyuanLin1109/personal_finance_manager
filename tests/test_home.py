@@ -1,4 +1,4 @@
-"""T04、T09、T10 首页结构及本机资源检查。月份和表单交互另在浏览器验证。"""
+"""T04、T09、T10、T13 首页结构及本机资源检查。交互另在浏览器验证。"""
 
 import unittest
 from datetime import date
@@ -82,6 +82,25 @@ class HomeTests(unittest.TestCase):
         self.assertEqual(controls[field["aria-describedby"]]["role"], "alert")
         self.assertEqual(controls["cancel-option"]["type"], "button")
         self.assertEqual(controls["save-option"]["type"], "submit")
+
+    def test_entry_save_and_reload_are_separate_actions(self):
+        controls = self.page.by_id
+        self.assertEqual(controls["save-entry"]["type"], "submit")
+        self.assertIn("disabled", controls["save-entry"])
+        self.assertEqual(controls["reload-entries"]["type"], "button")
+        self.assertIn("hidden", controls["reload-entries"])
+        self.assertEqual(controls["ledger-status"]["role"], "status")
+        self.assertEqual(controls["entry-list"]["aria-busy"], "true")
+
+    def test_month_and_entry_modules_share_local_details_script(self):
+        for name in ("month", "entry"):
+            response = self.client.get(f"/static/js/{name}.js")
+            self.addCleanup(response.close)
+            self.assertIn("./details.js", response.text)
+        details = self.client.get("/static/js/details.js")
+        self.addCleanup(details.close)
+        self.assertEqual(details.status_code, 200)
+        self.assertIn(details.mimetype, ("text/javascript", "application/javascript"))
 
     def test_local_resources(self):
         self.assertIn("/static/vendor/echarts/echarts.min.js", self.page.urls)

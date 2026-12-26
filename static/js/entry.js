@@ -1,4 +1,5 @@
-// 自定义选项单独保存。记账表单只检查输入，不提交收支。
+import { loadEntries } from "./details.js";
+
 const dialog = document.querySelector("#entry-dialog");
 const form = document.querySelector("#entry-form");
 const fields = form.querySelector("#entry-fields");
@@ -8,10 +9,11 @@ const category = form.elements.category_id;
 const channel = form.elements.channel_id;
 const categoryLabel = form.querySelector("#category-label");
 const channelLabel = form.querySelector("#channel-label");
-const check = form.querySelector("#check-entry");
+const saveEntry = form.querySelector("#save-entry");
+const cancelEntry = form.querySelector("#cancel-entry");
+const closeEntry = dialog.querySelector("#close-entry");
 const retry = form.querySelector("#retry-entry");
 const status = form.querySelector("#entry-status");
-const preview = "收支仅检查，暂不保存";
 let options;
 let request;
 
@@ -54,9 +56,9 @@ async function loadOptions() {
   request?.abort();
   request = new AbortController();
   const { signal } = request;
-  fields.disabled = check.disabled = true;
+  fields.disabled = saveEntry.disabled = true;
   retry.hidden = true;
-  check.hidden = false;
+  saveEntry.hidden = false;
   showStatus("正在加载记账选项…");
   try {
     const response = await fetch("/api/bootstrap", { signal });
@@ -68,12 +70,12 @@ async function loadOptions() {
     date.max = date.value = options.today;
     fillOptions(channel, options.channels);
     updateDirection();
-    fields.disabled = check.disabled = false;
-    showStatus(preview);
+    fields.disabled = saveEntry.disabled = false;
+    showStatus("");
     amount.focus();
   } catch {
     if (signal.aborted) return;
-    check.hidden = true;
+    saveEntry.hidden = true;
     retry.hidden = false;
     showStatus("记账选项加载失败，请重试", "failure");
     retry.focus();
@@ -111,7 +113,7 @@ function optionError(field) {
   return items.some((item) => String(item.id) === field.value) ? "" : "请重新选择" + label;
 }
 
-// 用独立对话框处理新增，避免回车触发外层收支检查或重置已填内容。
+// 用独立对话框处理新增，避免回车提交收支或重置已填内容。
 const optionDialog = document.querySelector("#option-dialog");
 const optionForm = document.querySelector("#option-form");
 const optionName = document.querySelector("#option-name");
@@ -190,15 +192,18 @@ document.querySelector("#add-entry").addEventListener("click", () => {
   loadOptions();
 });
 
-document.querySelector("#close-entry").addEventListener("click", () => dialog.close());
-document.querySelector("#cancel-entry").addEventListener("click", () => dialog.close());
+closeEntry.addEventListener("click", () => dialog.close());
+cancelEntry.addEventListener("click", () => dialog.close());
+dialog.addEventListener("cancel", (event) => {
+  if (cancelEntry.disabled) event.preventDefault();
+});
 dialog.addEventListener("close", () => {
   if (!dialog.open) request.abort();
 });
 retry.addEventListener("click", loadOptions);
 
 form.addEventListener("input", (event) => {
-  showStatus(preview);
+  showStatus("");
   if (event.target.name === "direction") {
     updateDirection();
   } else {
@@ -206,7 +211,12 @@ form.addEventListener("input", (event) => {
   }
 });
 
-form.addEventListener("submit", (event) => {
+function setSaving(saving) {
+  fields.disabled = saveEntry.disabled = cancelEntry.disabled = closeEntry.disabled = saving;
+  saveEntry.textContent = saving ? "保存中…" : "保存";
+}
+
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (fields.disabled) return;
   setError(amount, amountError(amount.value));
@@ -219,5 +229,44 @@ form.addEventListener("submit", (event) => {
     firstError.focus();
     return;
   }
-  showStatus("检查通过，尚未保存", "success");
+  const body = {
+    direction: form.elements.direction.value,
+    occurred_on: date.value,
+    amount_yuan: amount.value,
+    category_id: Number(category.value),
+    channel_id: Number(channel.value)
+  };
+  showStatus("");
+  setSaving(true);
+  let result;
+  try {
+    const response = await fetch("/api/entries", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(12000)
+    });
+    result = await response.json();
+    if (!response.ok || !result.ok) {
+      const field = form.elements.namedItem(result.error?.field);
+      const message = result.error?.message || "保存失败，请重试";
+      if ([amount, date, category, channel].includes(field)) {
+        setError(field, message);
+        showStatus("请修正标出的字段", "failure");
+      } else {
+        showStatus(message, "failure");
+      }
+      return;
+    }
+  } catch {
+    showStatus("无法确认保存结果，请先核对明细，避免重复记账", "failure");
+    return;
+  } finally {
+    setSaving(false);
+    form.querySelector('[aria-invalid="true"]')?.focus();
+  }
+
+  // 补录也保留当前所选月份。写入成功后关闭表单，刷新失败只重试查询。
+  dialog.close();
+  loadEntries(result.data.affected_months[0]);
 });

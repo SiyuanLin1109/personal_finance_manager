@@ -6,7 +6,7 @@
   <title>个人账本 · {{ today.year }} 年 {{ today.month }} 月</title>
   <link rel="icon" href="{{ url_for('static', filename='ledger.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/ledger.css') }}">
-  <script defer src="{{ url_for('static', filename='js/month.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/month.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='js/entry.js') }}"></script>
   <script defer src="{{ url_for('static', filename='vendor/echarts/echarts.min.js') }}"></script>
 </head>
@@ -16,7 +16,10 @@
       <div class="brand">
         <img src="{{ url_for('static', filename='ledger.svg') }}" width="40" height="40" alt="">
         <h1>个人账本</h1>
-        <span class="preview">预览 · 未接入账目</span>
+        <div class="feedback">
+          <span id="ledger-status" role="status"></span>
+          <button type="button" id="reload-entries" hidden>重新加载</button>
+        </div>
       </div>
 
       <nav class="month-nav" aria-label="账本月份">
@@ -96,7 +99,7 @@
         <p id="entry-status" role="status"></p>
         <button type="button" class="cancel" id="cancel-entry">取消</button>
         <button type="button" id="retry-entry" hidden>重新加载</button>
-        <button type="submit" id="check-entry" disabled>检查输入</button>
+        <button type="submit" id="save-entry" disabled>保存</button>
       </div>
     </form>
   </dialog>
@@ -119,19 +122,19 @@
   </dialog>
 
   <main class="container">
-    <!-- 本阶段只展示空账本布局，不读取或写入收支、预算和设置。 -->
+    <!-- T13 接入明细，统计区域在各自的任务中接入。 -->
     <section class="summary" aria-label="月度收支">
       <div class="card metric">
         <span class="symbol income" aria-hidden="true">↙</span>
-        <h2>本月收入</h2><strong>¥ 0.00</strong>
+        <h2>本月收入</h2><strong>—</strong>
       </div>
       <div class="card metric">
         <span class="symbol expense" aria-hidden="true">↗</span>
-        <h2>本月支出</h2><strong>¥ 0.00</strong>
+        <h2>本月支出</h2><strong>—</strong>
       </div>
       <div class="card metric balance">
         <span class="symbol" aria-hidden="true">=</span>
-        <h2>本月结余</h2><strong>¥ 0.00</strong>
+        <h2>本月结余</h2><strong>—</strong>
       </div>
     </section>
 
@@ -141,7 +144,7 @@
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <path d="M6 6v36h36M16 33V23m10 10V10m10 23V17"/>
         </svg>
-        <p>本月暂无消费记录</p>
+        <p>每日支出图暂未开放</p>
       </div>
     </section>
     <section class="card analysis" aria-labelledby="category-heading">
@@ -150,7 +153,7 @@
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <path d="M21 6a18 18 0 1 0 21 21H21ZM27 5v16h16A19 19 0 0 0 27 5Z"/>
         </svg>
-        <p>本月暂无消费记录</p>
+        <p>分类支出图暂未开放</p>
       </div>
     </section>
 
@@ -164,23 +167,23 @@
     <section class="card small">
       <div class="heading"><h2>小额消费</h2><button type="button" disabled>调整上限</button></div>
       <dl>
-        <div><dt>小额笔数</dt><dd>0 笔</dd></div>
-        <div><dt>小额合计</dt><dd>¥ 0.00</dd></div>
+        <div><dt>小额笔数</dt><dd>—</dd></div>
+        <div><dt>小额合计</dt><dd>—</dd></div>
       </dl>
       <p>单笔支出低于上限时计入，已包含在本月支出中。</p>
     </section>
 
     <section class="card entries">
-      <div class="heading"><h2>收支明细</h2><span>单位：元</span></div>
-      <table>
+      <div class="heading"><h2 id="entries-heading">收支明细</h2><span>单位：元</span></div>
+      <table aria-labelledby="entries-heading">
         <thead>
           <tr>
             <th>发生日期</th><th>方向</th><th>类别</th>
-            <th>收付款方式</th><th>金额</th><th>操作</th>
+            <th>收付款方式</th><th>金额</th>
           </tr>
         </thead>
-        <tbody>
-          <tr><td colspan="6">本月暂无收支记录</td></tr>
+        <tbody id="entry-list" aria-busy="true">
+          <tr><td colspan="5">正在加载明细…</td></tr>
         </tbody>
       </table>
     </section>
