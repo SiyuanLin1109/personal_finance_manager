@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1122" viewBox="0 0 1440 1122" font-family="Microsoft YaHei" role="img" aria-labelledby="title desc">
+  <title id="title">个人账本 · 2026 年 11 月首页</title>
+  <desc id="desc">月收入 4000 元，支出 1800 元，结余 2200 元。左侧每日支出柱状图与预算进度，右侧分类支出扇形图与小额消费，底部为明细节选。</desc>
+    <rect x="0" y="0" width="1440" height="1122" rx="0" fill="#F3F7F9" stroke="none" stroke-width="1"/>
+  <g id="top-bar">
+    <rect x="0" y="0" width="1440" height="76" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+    <rect x="0" y="76" width="1440" height="1" rx="0" fill="#DBE5EB" stroke="none" stroke-width="1"/>
+    <rect x="80" y="18" width="40" height="40" rx="12" fill="#00796F" stroke="none" stroke-width="1"/>
+    <path d="M92 28h14a3 3 0 0 1 3 3v17H94a3 3 0 0 1 -3 -3V31q0 -3 3 -3M91 44q0 -3 3 -3h15M97 33h6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="132" y="46" font-size="23" fill="#162F47" font-weight="bold">个人账本</text>
+    <rect x="591" y="16" width="258" height="44" rx="10" fill="#FFFFFF" stroke="#CBD9E0" stroke-width="1"/>
+    <path d="M618 32l-6 6 6 6M822 32l6 6 -6 6" fill="none" stroke="#162F47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="637" y="26" width="1" height="24" rx="0" fill="#DBE5EB" stroke="none" stroke-width="1"/>
+    <rect x="802" y="26" width="1" height="24" rx="0" fill="#DBE5EB" stroke="none" stroke-width="1"/>
+    <text x="705" y="45" font-size="18" fill="#162F47" font-weight="bold" text-anchor="middle">2026 年 11 月</text>
+    <path d="M777 36l5 5 5 -5" fill="none" stroke="#51687C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="1230" y="16" width="130" height="44" rx="10" fill="#00796F" stroke="none" stroke-width="1"/>
+    <path d="M1255 38h16m-8 -8v16" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1284" y="44" font-size="17" fill="#FFFFFF" font-weight="bold">记一笔</text>
+  </g>
+  <g id="monthly-summary">
+    <rect x="80" y="96" width="412" height="112" rx="16" fill="#FFFFFF" stroke="#DBE5EB" stroke-width="1"/>
+    <circle cx="122" cy="152" r="21" fill="#E2F5EF"/>
+    <path d="M129 145l-14 14m0 -11v11h11" fill="none" stroke="#00796F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="156" y="158" font-size="17" fill="#162F47" font-weight="bold">本月收入</text>
+    <text x="466" y="164" font-size="32" fill="#162F47" font-weight="bold" text-anchor="end">¥ 4,000.00</text>
+    <rect x="512" y="96" width="412" height="112" rx="16" fill="#FFFFFF" stroke="#DBE5EB" stroke-width="1"/>
+    <circle cx="554" cy="152" r="21" fill="#ECF0FD"/>
+    <path d="M547 159l14 -14m0 11v-11h-11" fill="none" stroke="#4568C6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="588" y="158" font-size="17" fill="#162F47" font-weight="bold">本月支出</text>
+    <text x="898" y="164" font-size="32" fill="#162F47" font-weight="bold" text-anchor="end">¥ 1,800.00</text>
+    <rect x="944" y="96" width="416" height="112" rx="16" fill="#105A59" stroke="none" stroke-width="1"/>
+    <circle cx="986" cy="152" r="21" fill="#27706D"/>
+    <path d="M978 148h16m-16 8h16" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1020" y="158" font-size="17" fill="#FFFFFF" font-weight="bold">本月结余</text>
+    <text x="1334" y="164" font-size="36" fill="#FFFFFF" font-weight="bold" text-anchor="end">¥ 2,200.00</text>
+  </g>
+  <g id="daily-expenses">
+    <rect x="80" y="228" width="716" height="276" rx="16" fill="#FFFFFF" stroke="#DBE5EB" stroke-width="1"/>
+    <text x="106" y="269" font-size="20" fill="#162F47" font-weight="bold">每日支出</text>
+    <text x="770" y="268" font-size="14" fill="#51687C" text-anchor="end">单位：元</text>
+    <text x="140" y="459" font-size="14" fill="#51687C" text-anchor="end">0</text>
+    <rect x="152" y="454" width="616" height="1" rx="0" fill="#DBE5EB" stroke="none" stroke-width="1"/>
+    <text x="140" y="421" font-size="14" fill="#51687C" text-anchor="end">100</text>
+    <rect x="152" y="416" width="616" height="1" rx="0" fill="#DBE5EB" stroke="none" stroke-width="1"/>
+    <text x="140" y="383" font-size="14" fill="#51687C" text-anchor="end">200</text>
+    <rect x="152" y="378" width="616" height="1" rx="0" fill="#DBE5EB" stroke="none" stroke-width="1"/>
+    <text x="140" y="345" font-size="14" fill="#51687C" text-anchor="end">300</text>
+    <rect x="152" y="340" width="616" height="1" rx="0" fill="#DBE5EB" stroke="none" stroke-width="1"/>
+    <text x="140" y="307" font-size="14" fill="#51687C" text-anchor="end">400</text>
+    <rect x="152" y="302" width="616" height="1" rx="0" fill="#DBE5EB" stroke="none" stroke-width="1"/>
+    <rect x="156.27" y="433.1" width="12" height="20.9" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <text x="162.27" y="480" font-size="14" fill="#51687C" text-anchor="middle">1日</text>
+    <rect x="176.8" y="420.94" width="12" height="33.06" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="217.87" y="419.8" width="12" height="34.2" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="238.4" y="448.3" width="12" height="5.7" rx="2.85" fill="#18978C" stroke="none" stroke-width="1"/>
+    <text x="244.4" y="480" font-size="14" fill="#51687C" text-anchor="middle">5日</text>
+    <rect x="258.93" y="414.1" width="12" height="39.9" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="279.47" y="441.08" width="12" height="12.92" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="300" y="359.38" width="12" height="94.62" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="320.53" y="440.32" width="12" height="13.68" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <text x="347.07" y="480" font-size="14" fill="#51687C" text-anchor="middle">10日</text>
+    <rect x="361.6" y="450.2" width="12" height="3.8" rx="1.9" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="382.13" y="419.04" width="12" height="34.96" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="402.67" y="417.52" width="12" height="36.48" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="443.73" y="426.26" width="12" height="27.74" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <text x="449.73" y="480" font-size="14" fill="#51687C" text-anchor="middle">15日</text>
+    <rect x="464.27" y="447.16" width="12" height="6.84" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="484.8" y="421.32" width="12" height="32.68" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="505.33" y="423.98" width="12" height="30.02" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="525.87" y="317.2" width="12" height="136.8" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="499" y="291" width="66" height="21" fill="#FFFFFF"/>
+    <text x="531.87" y="307" font-size="14" fill="#00796F" font-weight="bold" text-anchor="middle">360.00</text>
+    <text x="552.4" y="480" font-size="14" fill="#51687C" text-anchor="middle">20日</text>
+    <rect x="566.93" y="447.54" width="12" height="6.46" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="587.47" y="416.76" width="12" height="37.24" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="628.53" y="442.6" width="12" height="11.4" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="649.07" y="438.8" width="12" height="15.2" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <text x="655.07" y="480" font-size="14" fill="#51687C" text-anchor="middle">25日</text>
+    <rect x="710.67" y="419.8" width="12" height="34.2" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="731.2" y="443.36" width="12" height="10.64" rx="3" fill="#18978C" stroke="none" stroke-width="1"/>
+    <rect x="751.73" y="449.44" width="12" height="4.56" rx="2.2800000000000002" fill="#18978C" stroke="none" stroke-width="1"/>
+    <text x="757.73" y="480" font-size="14" fill="#51687C" text-anchor="middle">30日</text>
+  </g>
+  <g id="expense-share">
+    <rect x="816" y="228" width="544" height="276" rx="16" fill="#FFFFFF" stroke="#DBE5EB" stroke-width="1"/>
+    <text x="842" y="269" font-size="20" fill="#162F47" font-weight="bold">分类支出</text>
+    <text x="1334" y="268" font-size="14" fill="#51687C" text-anchor="end">单位：元</text>
+    <path d="M943 389L943 298 A91 91 0 1 1 924.08 478.01 Z" fill="#138D83" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="1070" cy="313" r="6" fill="#138D83"/>
+    <text x="1086" y="318" font-size="15" fill="#162F47">餐饮</text>
+    <text x="1240" y="318" font-size="16" fill="#162F47" font-weight="bold" text-anchor="end">960.00</text>
+    <text x="1334" y="318" font-size="15" fill="#51687C" text-anchor="end">53.33%</text>
+    <path d="M943 389L924.08 478.01 A91 91 0 0 1 852.5 398.51 Z" fill="#4568C6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="1070" cy="351" r="6" fill="#4568C6"/>
+    <text x="1086" y="356" font-size="15" fill="#162F47">居住</text>
+    <text x="1240" y="356" font-size="16" fill="#162F47" font-weight="bold" text-anchor="end">360.00</text>
+    <text x="1334" y="356" font-size="15" fill="#51687C" text-anchor="end">20%</text>
+    <path d="M943 389L852.5 398.51 A91 91 0 0 1 882.11 321.37 Z" fill="#EBAC4E" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="1070" cy="389" r="6" fill="#EBAC4E"/>
+    <text x="1086" y="394" font-size="15" fill="#162F47">服饰</text>
+    <text x="1240" y="394" font-size="16" fill="#162F47" font-weight="bold" text-anchor="end">270.00</text>
+    <text x="1334" y="394" font-size="15" fill="#51687C" text-anchor="end">15%</text>
+    <path d="M943 389L882.11 321.37 A91 91 0 0 1 914.88 302.45 Z" fill="#946BBD" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="1070" cy="427" r="6" fill="#946BBD"/>
+    <text x="1086" y="432" font-size="15" fill="#162F47">交通</text>
+    <text x="1240" y="432" font-size="16" fill="#162F47" font-weight="bold" text-anchor="end">120.00</text>
+    <text x="1334" y="432" font-size="15" fill="#51687C" text-anchor="end">6.67%</text>
+    <path d="M943 389L914.88 302.45 A91 91 0 0 1 943 298 Z" fill="#DC7365" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="1070" cy="465" r="6" fill="#DC7365"/>
+    <text x="1086" y="470" font-size="15" fill="#162F47">平台订阅</text>
+    <text x="1240" y="470" font-size="16" fill="#162F47" font-weight="bold" text-anchor="end">90.00</text>
+    <text x="1334" y="470" font-size="15" fill="#51687C" text-anchor="end">5%</text>
+  </g>
+  <g id="budgets">
+    <rect x="80" y="524" width="716" height="212" rx="16" fill="#FFFFFF" stroke="#DBE5EB" stroke-width="1"/>
+    <text x="106" y="564" font-size="20" fill="#162F47" font-weight="bold">预算进度</text>
+    <text x="768" y="563" font-size="15" fill="#00796F" font-weight="bold" text-anchor="end">调整预算</text>
+    <text x="106" y="599" font-size="14" fill="#51687C">预算项</text>
+    <text x="443" y="599" font-size="14" fill="#51687C" text-anchor="end">已用 / 额度（元）</text>
+    <text x="566" y="599" font-size="14" fill="#51687C" text-anchor="end">剩余（元）</text>
+    <text x="768" y="599" font-size="14" fill="#51687C" text-anchor="end">使用率</text>
+    <rect x="106" y="611" width="662" height="1" rx="0" fill="#DBE5EB" stroke="none" stroke-width="1"/>
+    <text x="106" y="649" font-size="16" fill="#162F47" font-weight="bold">总预算</text>
+    <rect x="173" y="628" width="52" height="28" rx="7" fill="#E3F5EA" stroke="none" stroke-width="1"/>
+    <text x="199" y="648" font-size="14" fill="#167452" font-weight="bold" text-anchor="middle">正常</text>
+    <text x="443" y="649" font-size="16" fill="#162F47" text-anchor="end">1,800.00 / 3,000.00</text>
+    <text x="566" y="649" font-size="16" fill="#162F47" font-weight="bold" text-anchor="end">1,200.00</text>
+    <rect x="599" y="639" width="104" height="9" rx="4.5" fill="#ECF2F5" stroke="none" stroke-width="1"/>
+    <rect x="599" y="639" width="62.4" height="9" rx="4.5" fill="#219360" stroke="none" stroke-width="1"/>
+    <text x="768" y="649" font-size="16" fill="#167452" font-weight="bold" text-anchor="end">60%</text>
+    <text x="106" y="704" font-size="16" fill="#162F47" font-weight="bold">餐饮</text>
+    <rect x="173" y="683" width="80" height="28" rx="7" fill="#FFF0DC" stroke="none" stroke-width="1"/>
+    <text x="213" y="703" font-size="14" fill="#A54C0B" font-weight="bold" text-anchor="middle">接近上限</text>
+    <text x="443" y="704" font-size="16" fill="#162F47" text-anchor="end">960.00 / 1,200.00</text>
+    <text x="566" y="704" font-size="16" fill="#162F47" font-weight="bold" text-anchor="end">240.00</text>
+    <rect x="599" y="694" width="104" height="9" rx="4.5" fill="#ECF2F5" stroke="none" stroke-width="1"/>
+    <rect x="599" y="694" width="83.2" height="9" rx="4.5" fill="#D97A22" stroke="none" stroke-width="1"/>
+    <text x="768" y="704" font-size="16" fill="#A54C0B" font-weight="bold" text-anchor="end">80%</text>
+  </g>
+  <g id="small-expenses">
+    <rect x="816" y="524" width="544" height="212" rx="16" fill="#FFFFFF" stroke="#DBE5EB" stroke-width="1"/>
+    <text x="842" y="564" font-size="20" fill="#162F47" font-weight="bold">小额消费</text>
+    <text x="1334" y="563" font-size="15" fill="#00796F" font-weight="bold" text-anchor="end">调整上限</text>
+    <text x="842" y="606" font-size="15" fill="#51687C">小额笔数</text>
+    <text x="1074" y="606" font-size="15" fill="#51687C">小额合计</text>
+    <rect x="1045" y="592" width="1" height="62" rx="0" fill="#DBE5EB" stroke="none" stroke-width="1"/>
+    <text x="1016" y="649" font-size="28" fill="#162F47" font-weight="bold" text-anchor="end">6 笔</text>
+    <text x="1334" y="649" font-size="28" fill="#162F47" font-weight="bold" text-anchor="end">¥ 80.00</text>
+    <rect x="842" y="672" width="492" height="44" rx="8" fill="#EDF7F5" stroke="none" stroke-width="1"/>
+    <circle cx="864" cy="694" r="9" fill="#00796F"/>
+    <text x="864" y="699" font-size="14" fill="#FFFFFF" font-weight="bold" text-anchor="middle">i</text>
+    <text x="884" y="700" font-size="15" fill="#235F5A">单笔支出低于 20.00 元，已计入本月支出。</text>
+  </g>
+  <g id="entries-excerpt">
+    <rect x="80" y="756" width="1280" height="342" rx="16" fill="#FFFFFF" stroke="#DBE5EB" stroke-width="1"/>
+    <text x="106" y="797" font-size="20" fill="#162F47" font-weight="bold">收支明细</text>
+    <text x="1334" y="796" font-size="14" fill="#51687C" text-anchor="end">单位：元</text>
+    <rect x="81" y="816" width="1278" height="42" rx="0" fill="#F6F9FB" stroke="none" stroke-width="1"/>
+    <text x="106" y="843" font-size="15" fill="#51687C">发生日期</text>
+    <text x="338" y="843" font-size="15" fill="#51687C">方向</text>
+    <text x="486" y="843" font-size="15" fill="#51687C">类别</text>
+    <text x="720" y="843" font-size="15" fill="#51687C">收付款方式</text>
+    <text x="1116" y="843" font-size="15" fill="#51687C" text-anchor="end">金额</text>
+    <text x="1334" y="843" font-size="15" fill="#51687C" text-anchor="end">操作</text>
+    <text x="106" y="894" font-size="16" fill="#162F47">2026-11-30</text>
+    <rect x="334" y="874" width="52" height="28" rx="7" fill="#EDF2FE" stroke="none" stroke-width="1"/>
+    <text x="360" y="894" font-size="14" fill="#405EA9" font-weight="bold" text-anchor="middle">支出</text>
+    <text x="486" y="894" font-size="16" fill="#162F47">餐饮</text>
+    <text x="720" y="894" font-size="16" fill="#162F47">微信支付</text>
+    <text x="1116" y="894" font-size="17" fill="#162F47" font-weight="bold" text-anchor="end">−12.00</text>
+    <text x="1274" y="894" font-size="15" fill="#00796F" font-weight="bold" text-anchor="end">编辑</text>
+    <text x="1334" y="894" font-size="15" fill="#B42F3D" text-anchor="end">删除</text>
+    <rect x="106" y="916" width="1228" height="1" rx="0" fill="#DBE5EB" stroke="none" stroke-width="1"/>
+    <text x="106" y="952" font-size="16" fill="#162F47">2026-11-29</text>
+    <rect x="334" y="932" width="52" height="28" rx="7" fill="#EDF2FE" stroke="none" stroke-width="1"/>
+    <text x="360" y="952" font-size="14" fill="#405EA9" font-weight="bold" text-anchor="middle">支出</text>
+    <text x="486" y="952" font-size="16" fill="#162F47">平台订阅</text>
+    <text x="720" y="952" font-size="16" fill="#162F47">银行卡</text>
+    <text x="1116" y="952" font-size="17" fill="#162F47" font-weight="bold" text-anchor="end">−20.00</text>
+    <text x="1274" y="952" font-size="15" fill="#00796F" font-weight="bold" text-anchor="end">编辑</text>
+    <text x="1334" y="952" font-size="15" fill="#B42F3D" text-anchor="end">删除</text>
+    <rect x="106" y="974" width="1228" height="1" rx="0" fill="#DBE5EB" stroke="none" stroke-width="1"/>
+    <text x="106" y="1010" font-size="16" fill="#162F47">2026-11-29</text>
+    <rect x="334" y="990" width="52" height="28" rx="7" fill="#EDF2FE" stroke="none" stroke-width="1"/>
+    <text x="360" y="1010" font-size="14" fill="#405EA9" font-weight="bold" text-anchor="middle">支出</text>
+    <text x="486" y="1010" font-size="16" fill="#162F47">交通</text>
+    <text x="720" y="1010" font-size="16" fill="#162F47">支付宝</text>
+    <text x="1116" y="1010" font-size="17" fill="#162F47" font-weight="bold" text-anchor="end">−8.00</text>
+    <text x="1274" y="1010" font-size="15" fill="#00796F" font-weight="bold" text-anchor="end">编辑</text>
+    <text x="1334" y="1010" font-size="15" fill="#B42F3D" text-anchor="end">删除</text>
+    <rect x="106" y="1032" width="1228" height="1" rx="0" fill="#DBE5EB" stroke="none" stroke-width="1"/>
+    <text x="106" y="1068" font-size="16" fill="#162F47">2026-11-28</text>
+    <rect x="334" y="1048" width="52" height="28" rx="7" fill="#E3F5EA" stroke="none" stroke-width="1"/>
+    <text x="360" y="1068" font-size="14" fill="#167452" font-weight="bold" text-anchor="middle">收入</text>
+    <text x="486" y="1068" font-size="16" fill="#162F47">工资</text>
+    <text x="720" y="1068" font-size="16" fill="#162F47">银行卡</text>
+    <text x="1116" y="1068" font-size="17" fill="#162F47" font-weight="bold" text-anchor="end">+4,000.00</text>
+    <text x="1274" y="1068" font-size="15" fill="#00796F" font-weight="bold" text-anchor="end">编辑</text>
+    <text x="1334" y="1068" font-size="15" fill="#B42F3D" text-anchor="end">删除</text>
+  </g>
+</svg>
