@@ -70,6 +70,16 @@ def validate_direction(value: object) -> str:
     return value
 
 
+def validate_option_name(value: object) -> str:
+    """类别和渠道共用名称规则，保留名称中间的空格。"""
+    name = value.strip() if isinstance(value, str) else ""
+    if not name:
+        raise ValidationError("name", "请输入非空的选项名称")
+    if "\x00" in name or re.search(r"[\ud800-\udfff]", name):
+        raise ValidationError("name", "选项名称含有无效字符")
+    return name
+
+
 def validate_id(value: object, field: str) -> int:
     # JSON 布尔值在 Python 中是 int 的子类，不能将 true 当作编号 1。
     if type(value) is not int or not 1 <= value <= SQLITE_MAX_INTEGER:

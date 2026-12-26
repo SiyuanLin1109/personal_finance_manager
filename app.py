@@ -5,6 +5,7 @@ from datetime import date
 from flask import Flask, render_template
 
 import db
+from ledger import options
 from validation import ValidationError
 
 
@@ -19,6 +20,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         app.config.update(test_config)
     db.init_app(app)
     app.add_url_rule("/", view_func=index)
+    app.register_blueprint(options)
 
     @app.errorhandler(ValidationError)
     def invalid_field(error: ValidationError):
