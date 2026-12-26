@@ -1,23 +1,15 @@
 """个人记账与消费分析系统的本机入口。"""
 
-from flask import Flask
+from datetime import date
+
+from flask import Flask, render_template
 
 import db
 
 
 def index() -> str:
-    """T02 仅提供本机服务的访问入口。"""
-    return """<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="utf-8">
-    <title>个人记账与消费分析系统</title>
-  </head>
-  <body>
-    <h1>个人记账与消费分析系统</h1>
-    <p>本机服务已启动，账本已就绪。</p>
-  </body>
-</html>"""
+    """以本机当前年月打开账本首页。"""
+    return render_template("index.html", today=date.today())
 
 
 def create_app(test_config: dict | None = None) -> Flask:

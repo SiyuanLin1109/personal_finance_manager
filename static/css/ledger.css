@@ -1,0 +1,256 @@
+:root {
+  --ink: #162f47;
+  --muted: #51687c;
+  --line: #dbe5eb;
+  --teal: #00796f;
+  --gap: 20px;
+  --pad: clamp(16px, 2vw, 26px);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 900px;
+  background: #f3f7f9;
+  color: var(--ink);
+  font: 16px/1.5 "Microsoft YaHei", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, p, dl, dd { margin: 0; }
+h1 { font-size: 23px; }
+h2 { font-size: 20px; }
+button, input { font: inherit; color: inherit; }
+button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:disabled { cursor: not-allowed; }
+button:focus-visible, input:focus-visible {
+  outline: 3px solid #3970c4;
+  outline-offset: 2px;
+}
+
+.container { width: min(1280px, 100% - 40px); margin-inline: auto; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+  box-shadow: 0 1px var(--line);
+}
+
+.toolbar {
+  height: 76px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.brand, .month-nav, .year-nav, .heading, .metric, .empty-budget {
+  display: flex;
+  align-items: center;
+}
+
+.brand { gap: 12px; }
+.preview { color: var(--muted); font-size: 14px; }
+.add {
+  justify-self: end;
+  width: 130px;
+  height: 44px;
+  background: var(--teal);
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  border-radius: 10px;
+  opacity: .72;
+}
+
+.add::before { content: "+"; margin-right: 8px; font-size: 20px; }
+
+/* 月份导航与原生弹出层 */
+.month-nav {
+  border: 1px solid #cbd9e0;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.month-nav button:not(:disabled):hover { background: #edf7f5; color: var(--teal); }
+.month-nav button:disabled { color: #a7b7c4; }
+.back, .forward { width: 46px; height: 42px; }
+.back::before, .forward::before, #choose-month::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(135deg);
+  vertical-align: 2px;
+}
+
+.forward::before { transform: rotate(-45deg); }
+#choose-month {
+  width: 164px;
+  height: 42px;
+  background: linear-gradient(var(--line), var(--line)) left center / 1px 24px no-repeat,
+              linear-gradient(var(--line), var(--line)) right center / 1px 24px no-repeat;
+}
+
+#choose-month::after {
+  transform: rotate(45deg);
+  margin-left: 12px;
+  vertical-align: 4px;
+  color: var(--muted);
+}
+
+#month-picker {
+  inset: 68px 0 auto;
+  margin: 0 auto;
+  width: 324px;
+  max-height: calc(100vh - 80px);
+  padding: 12px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 36px #162f4726;
+}
+
+.year-nav, .heading { justify-content: space-between; }
+#year {
+  width: 74px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  text-align: center;
+  appearance: textfield;
+}
+
+#year::-webkit-inner-spin-button { appearance: none; }
+#year:invalid { border-color: #b42f3d; }
+.months {
+  margin: 12px 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  font-size: 16px;
+  font-weight: normal;
+}
+
+.months button, #this-month { height: 40px; }
+.months [aria-pressed="true"] { background: var(--teal); color: white; }
+#this-month { width: 100%; font-size: 16px; color: var(--teal); }
+
+/* 首页依次为三项汇总、两图、预算与小额、明细。 */
+main {
+  display: grid;
+  grid-template-columns: 716fr 544fr;
+  gap: var(--gap);
+  padding-block: var(--gap) 36px;
+}
+
+.summary, .entries { grid-column: 1 / -1; }
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
+}
+
+.card {
+  padding: 20px var(--pad);
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+
+.metric { min-height: 112px; gap: 12px; }
+.metric h2 { font-size: 17px; }
+.metric strong { margin-left: auto; font-size: 32px; }
+.symbol {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font: bold 25px/1 "Segoe UI Symbol", sans-serif;
+  background: #27706d;
+}
+
+.income { background: #e2f5ef; color: var(--teal); }
+.expense { background: #ecf0fd; color: #4568c6; }
+.balance { color: white; background: #105a59; border-color: #105a59; }
+.balance strong { font-size: 36px; }
+.heading span { font-size: 14px; color: var(--muted); }
+.analysis, .budget { display: flex; flex-direction: column; }
+.analysis { min-height: 276px; }
+.empty-chart, .empty-budget {
+  flex: 1;
+  justify-content: center;
+  margin-top: 16px;
+  border-radius: 10px;
+  color: var(--muted);
+  background: #f6f9fb;
+}
+
+.empty-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty-chart svg {
+  width: 48px;
+  fill: none;
+  stroke: #618295;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.6;
+}
+
+.budget, .small { min-height: 212px; }
+.empty-budget { gap: 20px; }
+.empty-budget button {
+  height: 42px;
+  padding-inline: 16px;
+  border: 1px solid #bdcdd6;
+  background: white;
+}
+
+.small button { font-size: 15px; color: #43736f; }
+.small dl { display: grid; grid-template-columns: 44% 56%; margin: 16px 0; }
+.small dl div:first-child { border-right: 1px solid var(--line); padding-right: var(--pad); }
+.small dl div:last-child { padding-left: var(--pad); }
+.small dt { font-size: 15px; color: var(--muted); }
+.small dd { font-size: 28px; font-weight: bold; text-align: right; }
+.small p {
+  padding: 10px 16px;
+  font-size: 15px;
+  background: #edf7f5;
+  color: #235f5a;
+  border-radius: 8px;
+}
+
+.entries { padding: 0; }
+.entries .heading { padding: 15px var(--pad); }
+table { width: 100%; border-collapse: collapse; color: var(--muted); }
+th { background: #f6f9fb; font-size: 15px; font-weight: normal; text-align: left; }
+th, td { padding: 10px var(--pad); }
+th:nth-last-child(-n+2) { text-align: right; }
+td { height: 84px; text-align: center; }
+
+@media (max-width: 1080px) {
+  :root { --gap: 14px; --pad: 16px; }
+  .metric { gap: 8px; }
+  .metric strong { font-size: 26px; }
+  .balance strong { font-size: 28px; }
+  .symbol { width: 36px; height: 36px; }
+  .brand { gap: 8px; }
+  .small p { padding-inline: 10px; font-size: 14px; }
+}

@@ -1,0 +1,2 @@
+# 保留 Apache ECharts 发布包中的脚本和许可文件原始换行。
+static/vendor/echarts/** -text

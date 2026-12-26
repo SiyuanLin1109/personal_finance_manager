@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人账本 · {{ today.year }} 年 {{ today.month }} 月</title>
+  <link rel="icon" href="{{ url_for('static', filename='ledger.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ledger.css') }}">
+  <script defer src="{{ url_for('static', filename='js/month.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='vendor/echarts/echarts.min.js') }}"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container toolbar">
+      <div class="brand">
+        <img src="{{ url_for('static', filename='ledger.svg') }}" width="40" height="40" alt="">
+        <h1>个人账本</h1>
+        <span class="preview">预览 · 未接入账目</span>
+      </div>
+
+      <nav class="month-nav" aria-label="账本月份">
+        <button type="button" id="previous-month" aria-label="上个月" class="back"></button>
+        <button type="button" id="choose-month" popovertarget="month-picker" title="选择年月">
+          <time id="selected-month" datetime="{{ today.strftime('%Y-%m') }}" aria-live="polite">{{ today.year }} 年 {{ today.month }} 月</time>
+        </button>
+        <button type="button" id="next-month" aria-label="下个月" class="forward"></button>
+        <div id="month-picker" popover role="group" aria-label="选择年月">
+          <div class="year-nav">
+            <button type="button" id="previous-year" class="back" aria-label="上一年"></button>
+            <label>
+              <input id="year" type="number" min="1" max="9999" required aria-label="年份" value="{{ today.year }}"> 年
+            </label>
+            <button type="button" id="next-year" class="forward" aria-label="下一年"></button>
+          </div>
+          <div class="months">
+            {% for month in range(1, 13) %}
+            <button type="button" data-month="{{ month }}">{{ month }} 月</button>
+            {% endfor %}
+          </div>
+          <button type="button" id="this-month">回到本月</button>
+        </div>
+      </nav>
+      <button type="button" class="add" disabled title="记账功能尚未开放">记一笔</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 本阶段只展示空账本布局，不读取或写入收支、预算和设置。 -->
+    <section class="summary" aria-label="月度收支">
+      <div class="card metric">
+        <span class="symbol income" aria-hidden="true">↙</span>
+        <h2>本月收入</h2><strong>¥ 0.00</strong>
+      </div>
+      <div class="card metric">
+        <span class="symbol expense" aria-hidden="true">↗</span>
+        <h2>本月支出</h2><strong>¥ 0.00</strong>
+      </div>
+      <div class="card metric balance">
+        <span class="symbol" aria-hidden="true">=</span>
+        <h2>本月结余</h2><strong>¥ 0.00</strong>
+      </div>
+    </section>
+
+    <section class="card analysis" aria-labelledby="daily-heading">
+      <div class="heading"><h2 id="daily-heading">每日支出</h2><span>单位：元</span></div>
+      <div class="empty-chart" id="daily-chart">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M6 6v36h36M16 33V23m10 10V10m10 23V17"/>
+        </svg>
+        <p>本月暂无消费记录</p>
+      </div>
+    </section>
+    <section class="card analysis" aria-labelledby="category-heading">
+      <div class="heading"><h2 id="category-heading">分类支出</h2><span>单位：元</span></div>
+      <div class="empty-chart" id="category-chart">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M21 6a18 18 0 1 0 21 21H21ZM27 5v16h16A19 19 0 0 0 27 5Z"/>
+        </svg>
+        <p>本月暂无消费记录</p>
+      </div>
+    </section>
+
+    <section class="card budget">
+      <h2>预算进度</h2>
+      <div class="empty-budget">
+        <span>未设置预算</span>
+        <button type="button" disabled>设置预算</button>
+      </div>
+    </section>
+    <section class="card small">
+      <div class="heading"><h2>小额消费</h2><button type="button" disabled>调整上限</button></div>
+      <dl>
+        <div><dt>小额笔数</dt><dd>0 笔</dd></div>
+        <div><dt>小额合计</dt><dd>¥ 0.00</dd></div>
+      </dl>
+      <p>单笔支出低于上限时计入，已包含在本月支出中。</p>
+    </section>
+
+    <section class="card entries">
+      <div class="heading"><h2>收支明细</h2><span>单位：元</span></div>
+      <table>
+        <thead>
+          <tr>
+            <th>发生日期</th><th>方向</th><th>类别</th>
+            <th>收付款方式</th><th>金额</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="6">本月暂无收支记录</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
