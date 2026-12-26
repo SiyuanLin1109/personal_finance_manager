@@ -1,4 +1,4 @@
-"""账本初始化信息、收支选项、记账与月度明细接口。"""
+"""账本初始化信息、收支选项、记账与月度视图接口。"""
 
 import sqlite3
 from datetime import date
@@ -6,6 +6,7 @@ from datetime import date
 from flask import Blueprint, request
 
 from db import get_db
+from reports import build_month_report
 from validation import (
     ValidationError,
     validate_direction,
@@ -195,4 +196,4 @@ def query_month_entries(connection: sqlite3.Connection, month: str) -> list[dict
 def month_view():
     month = validate_month(_request_data().get("month"))
     entries = query_month_entries(get_db(), month)
-    return {"ok": True, "data": {"month": month, "entries": entries}}
+    return {"ok": True, "data": build_month_report(month, entries)}
