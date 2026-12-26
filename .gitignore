@@ -1,0 +1,28 @@
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 虚拟环境
+.venv/
+venv/
+.env
+
+# 数据库及个人账本
+instance/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# 测试缓存
+.pytest_cache/
+.coverage
+
+# 编辑器配置
+.vscode/
+.idea/
+
+# 临时文件
+*.log
