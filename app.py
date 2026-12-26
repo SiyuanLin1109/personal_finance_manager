@@ -5,6 +5,7 @@ from datetime import date
 from flask import Flask, render_template
 
 import db
+from validation import ValidationError
 
 
 def index() -> str:
@@ -18,6 +19,18 @@ def create_app(test_config: dict | None = None) -> Flask:
         app.config.update(test_config)
     db.init_app(app)
     app.add_url_rule("/", view_func=index)
+
+    @app.errorhandler(ValidationError)
+    def invalid_field(error: ValidationError):
+        return {
+            "ok": False,
+            "error": {
+                "code": "INVALID_FIELD",
+                "field": error.field,
+                "message": error.message,
+            },
+        }, 422
+
     return app
 
 
