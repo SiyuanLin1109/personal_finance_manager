@@ -1,7 +1,9 @@
 """按月读写整组预算。额度使用整数分，只允许分配给支出类别。"""
 
 import sqlite3
+from collections import defaultdict
 
+from reports import build_budget_progress, month_bounds
 from validation import ValidationError, parse_amount_cents, validate_category_id
 
 
@@ -62,6 +64,21 @@ def query_budget(connection: sqlite3.Connection, month: str) -> dict | None:
     }
 
 
+def _month_spending(connection: sqlite3.Connection, month: str) -> dict[int, int]:
+    """保存预算只需类别和金额。用 Python 整数累加，避免 SQLite 的 SUM 溢出。"""
+    rows = connection.execute(
+        """
+        SELECT category_id, amount_cents FROM entries
+        WHERE occurred_on >= :start AND occurred_on < :end AND direction = 'expense'
+        """,
+        month_bounds(month),
+    )
+    spent = defaultdict(int)
+    for row in rows:
+        spent[row["category_id"]] += row["amount_cents"]
+    return spent
+
+
 def save_budget(connection: sqlite3.Connection, month: str, data: dict) -> dict:
     """在同一写事务内校验并替换指定月的完整配置，失败时保留原组。"""
     with connection:
@@ -85,4 +102,5 @@ def save_budget(connection: sqlite3.Connection, month: str, data: dict) -> dict:
         saved = {item["category_id"]: item["amount_cents"] for item in budget["categories"]}
         if saved != amounts:
             raise sqlite3.DatabaseError("分类预算写入异常")
-    return budget
+        progress = build_budget_progress(budget, _month_spending(connection, month))
+    return progress

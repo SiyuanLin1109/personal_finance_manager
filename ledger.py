@@ -7,7 +7,7 @@ from flask import Blueprint, request
 
 from budgets import BudgetExceeded, query_budget, save_budget
 from db import get_db
-from reports import build_month_report
+from reports import build_month_report, month_bounds
 from validation import (
     ValidationError,
     parse_amount_cents,
@@ -208,13 +208,6 @@ def change_entry(entry_id: str):
 
 def query_month_entries(connection: sqlite3.Connection, month: str) -> list[dict]:
     """按已校验的年月读取全部收支，同日新录入的排在前面。"""
-    year, number = map(int, month.split("-"))
-    if number == 12 and year < 9999:
-        end = f"{year + 1:04d}-01-01"
-    else:
-        # 9999-12 的排他上界仅用于文本比较，避免五位年份破坏日期排序。
-        end = f"{year:04d}-{number + 1:02d}-01"
-
     rows = connection.execute(
         """
         SELECT e.id, e.direction, e.occurred_on, e.amount_cents,
@@ -226,7 +219,7 @@ def query_month_entries(connection: sqlite3.Connection, month: str) -> list[dict
         WHERE e.occurred_on >= :start AND e.occurred_on < :end
         ORDER BY e.occurred_on DESC, e.id DESC
         """,
-        {"start": f"{month}-01", "end": end},
+        month_bounds(month),
     )
     return [dict(row) for row in rows]
 
@@ -240,6 +233,5 @@ def month_view():
         entries = query_month_entries(connection, month)
         limit_cents = _small_limit_cents(connection)
         budget = query_budget(connection, month)
-    report = build_month_report(month, entries, limit_cents)
-    report["budget"] = budget
+    report = build_month_report(month, entries, limit_cents, budget)
     return {"ok": True, "data": report}

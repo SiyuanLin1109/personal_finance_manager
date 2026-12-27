@@ -3,7 +3,53 @@
 from calendar import monthrange
 
 
-def build_month_report(month: str, entries: list[dict], limit_cents: int) -> dict:
+def month_bounds(month: str) -> dict[str, str]:
+    """为月报和预算保存提供相同的日期查询范围，含月初、不含次月初。"""
+    year, number = map(int, month.split("-"))
+    if number == 12 and year < 9999:
+        end = f"{year + 1:04d}-01-01"
+    else:
+        # 9999-12 的排他上界仅用于文本比较，避免五位年份破坏日期排序。
+        end = f"{year:04d}-{number + 1:02d}-01"
+    return {"start": f"{month}-01", "end": end}
+
+
+def _progress(item: dict, spent_cents: int) -> dict:
+    amount = item["amount_cents"]
+    # 只用整数分判断状态，避免 79.9999% 显示为 80% 时提前预警。
+    if spent_cents * 100 < amount * 80:
+        status = "normal"
+    elif spent_cents < amount:
+        status = "warning"
+    elif spent_cents == amount:
+        status = "exhausted"
+    else:
+        status = "over"
+
+    return {
+        **item,
+        "spent_cents": spent_cents,
+        "remaining_cents": amount - spent_cents,
+        "budget_usage": spent_cents * 100 / amount,
+        "status": status,
+        "over_cents": max(spent_cents - amount, 0),
+    }
+
+
+def build_budget_progress(budget: dict, spent_by_category: dict[int, int]) -> dict:
+    """总额计入全部支出，分项仅列已设额度的类别，未消费时已用为零。"""
+    return {
+        "total": _progress(budget["total"], sum(spent_by_category.values())),
+        "categories": [
+            _progress(item, spent_by_category.get(item["category_id"], 0))
+            for item in budget["categories"]
+        ],
+    }
+
+
+def build_month_report(
+    month: str, entries: list[dict], limit_cents: int, budget: dict | None = None
+) -> dict:
     """遍历当月明细一次，逐笔判断小额支出，同时按日和类别汇总。"""
     year, number = map(int, month.split("-"))
     days = monthrange(year, number)[1]
@@ -44,6 +90,10 @@ def build_month_report(month: str, entries: list[dict], limit_cents: int) -> dic
     for item in by_category:
         item["category_share"] = item["amount_cents"] * 100 / expense_cents
 
+    if budget is not None:
+        spent_by_category = {key: item["amount_cents"] for key, item in categories.items()}
+        budget = build_budget_progress(budget, spent_by_category)
+
     return {
         "month": month,
         "entries": entries,
@@ -55,6 +105,7 @@ def build_month_report(month: str, entries: list[dict], limit_cents: int) -> dic
         "has_expense": expense_cents > 0,
         "daily_expense_cents": daily_expense_cents,
         "by_category": by_category,
+        "budget": budget,
         "small": {
             "limit_cents": limit_cents,
             "count": small_count,
