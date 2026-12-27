@@ -1,4 +1,4 @@
-"""T16 整组预算读写与 T20 总额、分类进度及预警。每项使用独立临时账本。"""
+"""T16 整组预算读写、T20 进度与预警、T21 逐月沿用。每项使用独立临时账本。"""
 
 import sqlite3
 import unittest
@@ -47,6 +47,17 @@ class BudgetTests(unittest.TestCase):
         response = self.client.post("/api/month-view", json={"month": month})
         self.assertEqual(response.status_code, 200)
         return response.json["data"]
+
+    def stored_budgets(self):
+        # 直接查库，避免为核对跳过的月份而调用月报，意外触发补齐。
+        with self.client.application.app_context():
+            rows = get_db().execute("""
+                SELECT m.month, m.total_cents, c.category_id, c.amount_cents
+                FROM monthly_budgets AS m
+                LEFT JOIN category_budgets AS c ON c.month = m.month
+                ORDER BY m.month, c.category_id
+            """)
+            return [tuple(row) for row in rows]
 
     def save(self, total, categories, month=MONTH):
         response = self.client.put(f"/api/budgets/{month}", json={
@@ -240,12 +251,109 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(remaining["total"], before["budget"]["total"])
         self.restart()
         self.assertEqual(self.view(), {**before, "budget": remaining})
+        february = self.view("2024-02")["budget"]
+        self.assertEqual(february["total"]["amount_cents"], 300000)
+        self.assertEqual(february["total"]["spent_cents"], 0)
+        self.assertEqual(february["categories"], [unused(self.travel, "交通", 30000)])
         self.save("3000", [])
         self.restart()
         self.assertEqual(self.view(), {
             **before, "budget": {"total": before["budget"]["total"], "categories": []},
         })
         self.assertEqual(self.view("2023-12")["budget"], other)
+        self.assertEqual(self.view("2024-02")["budget"], february)
+
+    def test_no_source_and_future_budget_do_not_fill_earlier_months(self):
+        self.assertIsNone(self.view()["budget"])
+        self.assertEqual(self.stored_budgets(), [])
+        self.save("100", [item(self.meal, "80")], "2024-04")
+        self.record(self.meal, "12")
+        report = self.view()
+        self.assertIsNone(report["budget"])
+        self.assertEqual(report["summary"]["expense_cents"], 1200)
+        self.assertEqual(self.stored_budgets(), [("2024-04", 10000, self.meal, 8000)])
+
+    def test_cross_year_copies_limits_and_keeps_january_edit_after_restart(self):
+        december, january = "2024-12", "2025-01"
+        items = [item(self.meal, "1200")]
+        self.save("3000", items, december)
+        self.record(self.meal, "100", "2024-12-31")
+        original = self.view(december)["budget"]
+        self.assertEqual(original["total"]["spent_cents"], 10000)
+        copied = self.view(january)["budget"]
+        self.assertEqual(copied["total"], {
+            "amount_cents": 300000, "spent_cents": 0, "remaining_cents": 300000,
+            "budget_usage": 0, "status": "normal", "over_cents": 0,
+        })
+        self.assertEqual(copied["categories"], [unused(self.meal, "餐饮", 120000)])
+        updated = self.save("3200", items, january)
+        self.restart()
+        self.assertEqual(self.view(january)["budget"], updated)
+        self.assertEqual(updated["total"]["amount_cents"], 320000)
+        self.assertEqual(self.view(december)["budget"], original)
+
+    def test_jump_fills_each_month_once_and_history_stays_independent(self):
+        items = [item(self.meal, "1200")]
+        self.save("3000", items)
+        self.record(self.meal, "3100")
+        self.record(self.meal, "15", "2024-02-29")
+        self.record(self.meal, "8", "2024-03-01")
+        march = self.view("2024-03")["budget"]
+        expected = [(m, 300000, self.meal, 120000) for m in (MONTH, "2024-02", "2024-03")]
+        self.assertEqual(self.stored_budgets(), expected)
+        self.assertEqual(march["total"]["spent_cents"], 800)
+        self.assertEqual(march["categories"][0]["over_cents"], 0)
+        self.save("2500", [item(self.meal, "1000")])
+        self.restart()
+        for _ in range(2):
+            february = self.view("2024-02")["budget"]
+            self.assertEqual(february["total"]["spent_cents"], 1500)
+            self.assertEqual(february["categories"][0]["spent_cents"], 1500)
+            self.assertEqual(self.view("2024-03")["budget"], march)
+        expected[0] = (MONTH, 250000, self.meal, 100000)
+        self.assertEqual(self.stored_budgets(), expected)
+
+    def test_nearest_budget_wins_even_after_all_categories_are_cleared(self):
+        self.save("100", [item(self.meal, "70")])
+        self.save("200", [item(self.travel, "20")], "2024-03")
+        cleared = self.save("200", [], "2024-03")
+        self.restart()
+        self.assertEqual(self.view("2024-05")["budget"], cleared)
+        self.assertEqual(self.stored_budgets(), [
+            (MONTH, 10000, self.meal, 7000),
+            ("2024-03", 20000, None, None),
+            ("2024-04", 20000, None, None),
+            ("2024-05", 20000, None, None),
+        ])
+        self.assertEqual(self.view("2024-02")["budget"], self.view()["budget"])
+        self.assertEqual(self.view("2024-03")["budget"], cleared)
+
+    def test_copy_failure_rolls_back_intermediate_months_and_retry_succeeds(self):
+        original = self.save("3000", [item(self.meal, "1200"), item(self.travel, "300")])
+        before = self.stored_budgets()
+        with self.client.application.app_context():
+            get_db().execute("""
+                CREATE TRIGGER skip_item BEFORE INSERT ON category_budgets
+                WHEN NEW.month = '2024-03' AND NEW.amount_cents = 30000
+                BEGIN SELECT RAISE(IGNORE); END
+            """)
+        response = self.client.post("/api/month-view", json={"month": "2024-03"})
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.json["error"]["code"], "STORAGE_ERROR")
+        self.restart()
+        self.assertEqual(self.stored_budgets(), before)
+        with self.client.application.app_context():
+            get_db().execute("DROP TRIGGER skip_item")
+        self.assertEqual(self.view("2024-03")["budget"], original)
+        self.assertEqual(len(self.stored_budgets()), 6)
+
+    def test_failed_month_read_does_not_commit_copied_limits(self):
+        self.save("100", [item(self.meal, "80")])
+        before = self.stored_budgets()
+        with patch("ledger.query_month_entries", side_effect=sqlite3.OperationalError):
+            response = self.client.post("/api/month-view", json={"month": "2024-04"})
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(self.stored_budgets(), before)
 
     def test_total_and_category_amount_validation(self):
         for value in ("", "0", "-1", "1.234", "1e2", 1, True, None, "92233720368547758.08"):

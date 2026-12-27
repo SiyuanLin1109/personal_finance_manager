@@ -64,6 +64,44 @@ def query_budget(connection: sqlite3.Connection, month: str) -> dict | None:
     }
 
 
+def load_month_budget(connection: sqlite3.Connection, month: str) -> dict | None:
+    """在月报的写事务内沿用额度。已有总额即为完整配置，空分项也保留。"""
+    # YYYY-MM 可直接按时间排序。优先取当月，否则从最近的更早月份开始。
+    source = connection.execute(
+        "SELECT month FROM monthly_budgets WHERE month <= ? ORDER BY month DESC LIMIT 1",
+        (month,),
+    ).fetchone()
+    if source is None:
+        return None
+
+    previous = source["month"]
+    budget = query_budget(connection, previous)
+    while previous < month:
+        # 月份范围的排他上界是次月首日，包含 12 月跨年的情形。
+        current = month_bounds(previous)["end"][:7]
+        existing = query_budget(connection, current)
+        if existing is None:
+            connection.execute(
+                """
+                INSERT INTO monthly_budgets(month, total_cents)
+                SELECT ?, total_cents FROM monthly_budgets WHERE month = ?
+                """,
+                (current, previous),
+            )
+            connection.execute(
+                """
+                INSERT INTO category_budgets(month, category_id, amount_cents)
+                SELECT ?, category_id, amount_cents FROM category_budgets WHERE month = ?
+                """,
+                (current, previous),
+            )
+            existing = query_budget(connection, current)
+            if existing != budget:
+                raise sqlite3.DatabaseError("预算沿用不完整")
+        previous, budget = current, existing
+    return budget
+
+
 def _month_spending(connection: sqlite3.Connection, month: str) -> dict[int, int]:
     """保存预算只需类别和金额。用 Python 整数累加，避免 SQLite 的 SUM 溢出。"""
     rows = connection.execute(

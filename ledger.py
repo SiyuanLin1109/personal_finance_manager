@@ -5,7 +5,7 @@ from datetime import date
 
 from flask import Blueprint, request
 
-from budgets import BudgetExceeded, query_budget, save_budget
+from budgets import BudgetExceeded, load_month_budget, save_budget
 from db import get_db
 from reports import build_month_report, month_bounds
 from validation import (
@@ -228,10 +228,10 @@ def query_month_entries(connection: sqlite3.Connection, month: str) -> list[dict
 def month_view():
     month = validate_month(_request_data().get("month"))
     with get_db() as connection:
-        # 显式开启读事务，让明细、上限和预算额度来自同一份 SQLite 快照。
-        connection.execute("BEGIN")
+        # 切月可能补齐多个月份。先取得写锁，生成额度与读取月报一起提交或回滚。
+        connection.execute("BEGIN IMMEDIATE")
+        budget = load_month_budget(connection, month)
         entries = query_month_entries(connection, month)
         limit_cents = _small_limit_cents(connection)
-        budget = query_budget(connection, month)
-    report = build_month_report(month, entries, limit_cents, budget)
+        report = build_month_report(month, entries, limit_cents, budget)
     return {"ok": True, "data": report}
