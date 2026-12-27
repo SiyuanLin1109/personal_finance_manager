@@ -4,6 +4,7 @@ import { bindLimitForm, renderSummary } from "./summary.js";
 
 // 首页、切月和保存后的汇总、明细与图表共用同一份月报。
 const selectedMonth = document.querySelector("#selected-month");
+const monthReport = document.querySelector("#month-report");
 const list = document.querySelector("#entry-list");
 const status = document.querySelector("#ledger-status");
 const retry = document.querySelector("#reload-entries");
@@ -52,16 +53,35 @@ function renderEntries(entries) {
   list.replaceChildren(rows);
 }
 
+function setLoading(loading) {
+  monthReport.setAttribute("aria-busy", String(loading));
+  list.setAttribute("aria-busy", String(loading));
+}
+
+function clearReport(entriesMessage, chartMessage) {
+  renderSummary();
+  showMessage(entriesMessage);
+  showChartMessage(chartMessage);
+}
+
+// 先确认月报的各部分都已返回，避免把缺失的数据当作空月或未设预算。
+function hasMonthData(report, month) {
+  return report?.month === month && Array.isArray(report.entries) &&
+    report.summary && Number.isInteger(report.small?.count) &&
+    typeof report.has_expense === "boolean" && Array.isArray(report.daily_expense_cents) &&
+    Array.isArray(report.by_category) && report.budget !== undefined;
+}
+
 export async function loadEntries(notice = "", failureNotice = notice) {
   const month = selectedMonth.dateTime;
+  // 快速往返同一个月时，月份相同也可能是较早的请求。
   const current = ++requestNumber;
+  const isCurrent = () => current === requestNumber && selectedMonth.dateTime === month;
   status.className = "";
   status.textContent = notice;
   retry.hidden = true;
-  list.setAttribute("aria-busy", "true");
-  renderSummary();
-  showMessage("正在加载明细…");
-  showChartMessage("正在加载图表…");
+  setLoading(true);
+  clearReport("正在加载明细…", "正在加载图表…");
   try {
     const response = await fetch("/api/month-view", {
       method: "POST",
@@ -71,7 +91,7 @@ export async function loadEntries(notice = "", failureNotice = notice) {
     });
     if (!response.ok) throw new Error();
     const text = await response.text();
-    if (current !== requestNumber) return;
+    if (!isCurrent()) return;
     // 明细编号、金额及每日数组中的整数都可能超出 JS 安全整数范围。
     const result = JSON.parse(text, (key, value, context) => {
       if (Number.isInteger(value) && !Number.isSafeInteger(value)) {
@@ -79,21 +99,19 @@ export async function loadEntries(notice = "", failureNotice = notice) {
       }
       return value;
     });
-    if (!result.ok || result.data.month !== month || !Array.isArray(result.data.entries)) {
-      throw new Error();
-    }
-    renderEntries(result.data.entries);
-    renderCharts(result.data);
-    renderSummary(result.data);
+    const report = result.data;
+    if (!result.ok || !hasMonthData(report, month)) throw new Error();
+    renderSummary(report);
+    renderEntries(report.entries);
+    renderCharts(report);
   } catch {
-    if (current !== requestNumber) return;
+    if (!isCurrent()) return;
     status.className = "failure";
-    status.textContent = failureNotice ? failureNotice + "，明细加载失败" : "明细加载失败";
-    showMessage("明细加载失败，请点击上方“重新加载”");
-    showChartMessage("图表加载失败，请重新加载");
+    status.textContent = failureNotice ? failureNotice + "，月报加载失败" : "月报加载失败";
+    clearReport("明细加载失败，请点击上方“重新加载”", "图表加载失败，请重新加载");
     retry.hidden = false;
   } finally {
-    if (current === requestNumber) list.setAttribute("aria-busy", "false");
+    if (isCurrent()) setLoading(false);
   }
 }
 

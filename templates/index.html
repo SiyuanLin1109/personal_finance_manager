@@ -167,7 +167,7 @@
     <button type="button" data-action="delete" aria-haspopup="dialog">删除</button>
   </template>
 
-  <main class="container">
+  <main class="container" id="month-report" aria-busy="true">
     <section class="summary" aria-label="月度收支">
       <div class="card metric">
         <span class="symbol income" aria-hidden="true">↙</span>
@@ -191,6 +191,7 @@
           <path d="M6 6v36h36M16 33V23m10 10V10m10 23V17"/>
         </svg>
         <p>正在加载图表…</p>
+        <small></small>
       </div>
     </section>
     <section class="card analysis" aria-labelledby="category-heading">
@@ -204,14 +205,15 @@
           <path d="M21 6a18 18 0 1 0 21 21H21ZM27 5v16h16A19 19 0 0 0 27 5Z"/>
         </svg>
         <p>正在加载图表…</p>
+        <small></small>
       </div>
     </section>
 
     <section class="card budget">
       <h2>预算进度</h2>
       <div class="empty-budget">
-        <span>未设置预算</span>
-        <button type="button" disabled>设置预算</button>
+        <span id="budget-status">—</span>
+        <button type="button" id="set-budget" disabled hidden>设置预算</button>
       </div>
     </section>
     <section class="card small">
@@ -223,7 +225,7 @@
         <div><dt>小额笔数</dt><dd id="small-count">—</dd></div>
         <div><dt>小额合计</dt><dd id="small-total">—</dd></div>
       </dl>
-      <p>单笔支出低于 <span id="small-limit">—</span> 元，已计入本月支出。</p>
+      <p id="small-note" hidden>单笔支出低于 <span id="small-limit">—</span> 元，已计入本月支出。</p>
     </section>
 
     <section class="card entries">

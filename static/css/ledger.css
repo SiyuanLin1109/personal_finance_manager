@@ -443,8 +443,12 @@ main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
+
+.empty-chart p, #budget-status { font-size: 18px; font-weight: bold; color: var(--ink); }
+.empty-chart small { font-size: 14px; }
+.empty-chart small:empty { display: none; }
 
 .empty-chart svg {
   width: 48px;

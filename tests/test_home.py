@@ -160,6 +160,23 @@ class HomeTests(unittest.TestCase):
         self.assertIn("占比", controls["category-legend"]["aria-label"])
         self.assertNotIn("图暂未开放", self.client.get("/").text)
 
+    def test_loading_month_does_not_claim_an_empty_ledger(self):
+        controls = self.page.by_id
+        self.assertEqual(controls["month-report"]["aria-busy"], "true")
+        self.assertIn("hidden", controls["daily-chart"])
+        self.assertIn("hidden", controls["small-note"])
+        self.assertNotIn("disabled", controls["add-entry"])
+        html = self.client.get("/").text
+        self.assertEqual(html.count("正在加载图表…"), 2)
+        self.assertNotIn("本月暂无消费记录", html)
+        self.assertNotIn("本月暂无收支记录", html)
+
+    def test_budget_state_waits_for_selected_month(self):
+        controls = self.page.by_id
+        self.assertIn("budget-status", controls)
+        self.assertIn("hidden", controls["set-budget"])
+        self.assertNotIn("未设置预算", self.client.get("/").text)
+
     def test_charts_use_local_modules_and_the_existing_month_request(self):
         modules = {}
         for name in ("details", "charts", "money"):

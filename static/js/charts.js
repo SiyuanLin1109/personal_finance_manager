@@ -1,6 +1,7 @@
 import { formatYuan } from "./money.js";
 
 const daily = document.querySelector("#daily-chart");
+const dailyTitle = daily.getAttribute("aria-label");
 const category = document.querySelector("#category-chart");
 const categoryContent = document.querySelector(".category-content");
 const legend = document.querySelector("#category-legend");
@@ -31,14 +32,16 @@ function draw(element, option) {
   }, { notMerge: true });
 }
 
-export function showChartMessage(message) {
+export function showChartMessage(message, hint = "") {
   daily.hidden = categoryContent.hidden = true;
+  daily.setAttribute("aria-label", dailyTitle);
   legend.replaceChildren();
   for (const element of [daily, category]) {
     window.echarts?.getInstanceByDom(element)?.clear();
   }
   for (const placeholder of placeholders) {
     placeholder.querySelector("p").textContent = message;
+    placeholder.querySelector("small").textContent = hint;
     placeholder.hidden = false;
   }
 }
@@ -50,7 +53,7 @@ function drawDaily(month, cents) {
   const days = cents.map((_, index) => index + 1);
   const describe = (index) =>
     month + "-" + String(days[index]).padStart(2, "0") + "　" + formatYuan(cents[index]) + " 元";
-  daily.setAttribute("aria-label", "每日支出柱形图，" + days.map((_, i) => describe(i)).join("，"));
+  daily.setAttribute("aria-label", dailyTitle + "，" + days.map((_, i) => describe(i)).join("，"));
   draw(daily, {
     grid: { top: 26, right: 12, bottom: 28, left: 46 },
     tooltip: {
@@ -131,7 +134,7 @@ function drawCategories(items) {
 
 export function renderCharts(report) {
   if (!report.has_expense) {
-    showChartMessage("本月暂无消费记录");
+    showChartMessage("本月暂无消费记录", "记一笔支出后即可查看两张图。");
     return;
   }
   try {
