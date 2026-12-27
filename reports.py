@@ -3,13 +3,15 @@
 from calendar import monthrange
 
 
-def build_month_report(month: str, entries: list[dict]) -> dict:
-    """遍历当月明细一次。收入只影响收入与结余，支出按日和类别分别合计。"""
+def build_month_report(month: str, entries: list[dict], limit_cents: int) -> dict:
+    """遍历当月明细一次，逐笔判断小额支出，同时按日和类别汇总。"""
     year, number = map(int, month.split("-"))
     days = monthrange(year, number)[1]
     daily_expense_cents = [0] * days
     income_cents = 0
     expense_cents = 0
+    small_count = 0
+    small_amount_cents = 0
     categories = {}
 
     for entry in entries:
@@ -19,6 +21,10 @@ def build_month_report(month: str, entries: list[dict]) -> dict:
             continue
 
         expense_cents += amount
+        if amount < limit_cents:
+            small_count += 1
+            small_amount_cents += amount
+
         day = int(entry["occurred_on"][-2:])
         daily_expense_cents[day - 1] += amount
 
@@ -49,4 +55,9 @@ def build_month_report(month: str, entries: list[dict]) -> dict:
         "has_expense": expense_cents > 0,
         "daily_expense_cents": daily_expense_cents,
         "by_category": by_category,
+        "small": {
+            "limit_cents": limit_cents,
+            "count": small_count,
+            "amount_cents": small_amount_cents,
+        },
     }

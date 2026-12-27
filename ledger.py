@@ -1,4 +1,4 @@
-"""账本初始化信息、收支选项、记账与月度视图接口。"""
+"""账本初始化信息、收支选项、记账、小额上限与月度视图接口。"""
 
 import sqlite3
 from datetime import date
@@ -9,6 +9,7 @@ from db import get_db
 from reports import build_month_report
 from validation import (
     ValidationError,
+    parse_amount_cents,
     validate_direction,
     validate_entry,
     validate_id,
@@ -44,6 +45,13 @@ def _request_data() -> dict:
     return data
 
 
+def _small_limit_cents(connection: sqlite3.Connection) -> int:
+    settings = connection.execute("SELECT limit_cents FROM settings WHERE id = 1").fetchone()
+    if settings is None:
+        raise sqlite3.DatabaseError("缺少账本设置")
+    return settings["limit_cents"]
+
+
 @ledger_api.get("/bootstrap")
 def bootstrap():
     connection = get_db()
@@ -51,9 +59,6 @@ def bootstrap():
     for row in connection.execute("SELECT id, direction, name FROM categories ORDER BY id"):
         categories[row["direction"]].append({"id": row["id"], "name": row["name"]})
     channels = [dict(row) for row in connection.execute("SELECT id, name FROM channels ORDER BY id")]
-    settings = connection.execute("SELECT limit_cents FROM settings WHERE id = 1").fetchone()
-    if settings is None:
-        raise sqlite3.DatabaseError("缺少账本设置")
 
     return {
         "ok": True,
@@ -61,9 +66,23 @@ def bootstrap():
             "today": date.today().isoformat(),
             "categories": categories,
             "channels": channels,
-            "limit_cents": settings["limit_cents"],
+            "limit_cents": _small_limit_cents(connection),
         },
     }
+
+
+@ledger_api.put("/settings/small-limit")
+def save_small_limit():
+    """只更新全账本的上限，各月在查询时按当前值重新统计。"""
+    limit_cents = parse_amount_cents(_request_data().get("limit_yuan"), "limit_yuan")
+    with get_db() as connection:
+        cursor = connection.execute(
+            "UPDATE settings SET limit_cents = ? WHERE id = 1", (limit_cents,)
+        )
+        if cursor.rowcount != 1:
+            raise sqlite3.DatabaseError("小额上限更新行数异常")
+
+    return {"ok": True, "data": {"limit_cents": limit_cents, "scope": "all_months"}}
 
 
 def _insert_option(sql: str, values: dict):
@@ -195,5 +214,9 @@ def query_month_entries(connection: sqlite3.Connection, month: str) -> list[dict
 @ledger_api.post("/month-view")
 def month_view():
     month = validate_month(_request_data().get("month"))
-    entries = query_month_entries(get_db(), month)
-    return {"ok": True, "data": build_month_report(month, entries)}
+    with get_db() as connection:
+        # 显式开启读事务，让明细和上限来自同一份 SQLite 快照。
+        connection.execute("BEGIN")
+        entries = query_month_entries(connection, month)
+        limit_cents = _small_limit_cents(connection)
+    return {"ok": True, "data": build_month_report(month, entries, limit_cents)}

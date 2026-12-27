@@ -1,10 +1,14 @@
-"""T12 月报接口及对账测试。每项使用独立临时账本。"""
+"""T12 月报与 T15 小额上限、逐笔统计测试。每项使用独立临时账本。"""
 
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from app import create_app
+from db import get_db
+
+
+SMALL_LIMIT = "/api/settings/small-limit"
 
 
 class ReportTests(unittest.TestCase):
@@ -37,6 +41,14 @@ class ReportTests(unittest.TestCase):
         self.add(f"{month}-05", "12.00", "餐饮")
         self.add(f"{month}-08", "20.00", "平台订阅", "银行卡")
 
+    def save_limit(self, yuan, cents):
+        response = self.client.put(SMALL_LIMIT, json={"limit_yuan": yuan})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, {
+            "ok": True, "data": {"limit_cents": cents, "scope": "all_months"},
+        })
+        self.assertEqual(self.client.get("/api/bootstrap").json["data"]["limit_cents"], cents)
+
     def report(self, month):
         response = self.client.post("/api/month-view", json={"month": month})
         self.assertEqual(response.status_code, 200)
@@ -54,6 +66,76 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(sum(data["daily_expense_cents"]), expense)
         self.assertEqual(sum(item["amount_cents"] for item in data["by_category"]), expense)
         return data
+
+    def test_small_expenses_use_exact_cents(self):
+        self.add("2024-03-01", "0.10", "餐饮")
+        self.add("2024-03-01", "0.20", "餐饮")
+        data = self.report("2024-03")
+        self.assertEqual(data["summary"]["expense_cents"], 30)
+        self.assertEqual(data["small"], {"limit_cents": 2000, "count": 2, "amount_cents": 30})
+
+    def test_small_limit_is_exclusive_and_ignores_income(self):
+        self.add("2024-03-01", "19.99", "餐饮")
+        self.add("2024-03-01", "20.00", "餐饮")
+        expected = {"limit_cents": 2000, "count": 1, "amount_cents": 1999}
+        self.assertEqual(self.report("2024-03")["small"], expected)
+        self.add("2024-03-01", "5.00", "兼职", direction="income")
+        data = self.report("2024-03")
+        self.assertEqual(data["summary"]["expense_cents"], 3999)
+        self.assertEqual(data["small"], expected)
+
+    def test_limit_change_only_recalculates_small_expenses_across_months(self):
+        self.add("2024-03-31", "15.00", "餐饮")
+        self.add("2024-04-01", "20.00", "交通")
+        original = {month: self.report(month) for month in ("2024-03", "2024-04")}
+        for yuan, limit, totals in (
+            ("21.00", 2100, {"2024-03": 1500, "2024-04": 2000}),
+            ("10.00", 1000, {"2024-03": 0, "2024-04": 0}),
+        ):
+            self.save_limit(yuan, limit)
+            for month, total in totals.items():
+                with self.subTest(limit=limit, month=month):
+                    small = {"limit_cents": limit, "count": int(total > 0), "amount_cents": total}
+                    self.assertEqual(self.report(month), {**original[month], "small": small})
+
+    def test_invalid_limits_keep_saved_value_and_report_after_restart(self):
+        self.add("2024-03-01", "8.00", "交通")
+        self.save_limit("10.00", 1000)
+        self.client = create_app(self.config).test_client()
+        before = self.report("2024-03")
+        self.assertEqual(before["small"], {"limit_cents": 1000, "count": 1, "amount_cents": 800})
+        for value in (None, "", "0", "-1", "1.234", "1e2", 10, True, "92233720368547758.08"):
+            with self.subTest(value=value):
+                response = self.client.put(SMALL_LIMIT, json={"limit_yuan": value})
+                self.assertEqual(response.status_code, 422)
+                self.assertEqual(response.json["error"]["code"], "INVALID_FIELD")
+                self.assertEqual(response.json["error"]["field"], "limit_yuan")
+                self.assertEqual(self.report("2024-03"), before)
+
+    def test_one_cent_limit_and_empty_month(self):
+        self.save_limit("0.01", 1)
+        empty = {"limit_cents": 1, "count": 0, "amount_cents": 0}
+        self.assertEqual(self.report("2024-03")["small"], empty)
+        self.add("2024-03-01", "0.01", "交通")
+        self.assertEqual(self.report("2024-03")["small"], empty)
+        self.save_limit("0.02", 2)
+        self.assertEqual(self.report("2024-03")["small"],
+                         {"limit_cents": 2, "count": 1, "amount_cents": 1})
+
+    def test_failed_limit_update_rolls_back(self):
+        self.add("2024-03-01", "15", "餐饮")
+        before = self.report("2024-03")
+        with self.client.application.app_context():
+            get_db().execute("""
+                CREATE TRIGGER fail_limit AFTER UPDATE ON settings
+                BEGIN SELECT RAISE(FAIL, 'simulated failure'); END
+            """)
+        response = self.client.put(SMALL_LIMIT, json={"limit_yuan": "10"})
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.json["error"]["code"], "STORAGE_ERROR")
+        self.assertNotIn("simulated failure", response.text)
+        self.client = create_app(self.config).test_client()
+        self.assertEqual(self.report("2024-03"), before)
 
     def test_negative_balance_then_add_income_without_carryover(self):
         self.add("2024-03-01", "1000", "工资", "银行卡", "income")
@@ -77,7 +159,11 @@ class ReportTests(unittest.TestCase):
         days[4] = days[7] = 2000
         self.assertEqual(data["daily_expense_cents"], days)
         self.assertEqual(data["summary"]["expense_cents"], 4000)
+        self.assertEqual(data["small"], {"limit_cents": 2000, "count": 2, "amount_cents": 2000})
         self.assertEqual(len(data["entries"]), 3)
+        self.save_limit("21", 2100)
+        self.assertEqual(self.report("2024-02")["small"],
+                         {"limit_cents": 2100, "count": 3, "amount_cents": 4000})
 
     def test_category_shares_merge_channels(self):
         self.sample_expenses("2024-02")
@@ -116,6 +202,7 @@ class ReportTests(unittest.TestCase):
     def test_delete_last_expense_keeps_income(self):
         income_id = self.add("2024-01-05", "4000", "工资", "银行卡", "income")
         original = self.report("2024-01")
+        self.assertEqual(original["small"], {"limit_cents": 2000, "count": 0, "amount_cents": 0})
         self.assertEqual(original["summary"]["balance_cents"], 400000)
         self.assertEqual(original["by_category"], [])
         self.assertEqual(original["daily_expense_cents"], [0] * 31)
