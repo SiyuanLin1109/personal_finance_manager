@@ -1,4 +1,4 @@
-"""T04、T09、T10、T13、T14 首页结构及本机资源检查。交互另在浏览器验证。"""
+"""首页结构及本机资源检查。图表和表单交互另在浏览器验证。"""
 
 import unittest
 from datetime import date
@@ -123,6 +123,27 @@ class HomeTests(unittest.TestCase):
         self.addCleanup(details.close)
         self.assertEqual(details.status_code, 200)
         self.assertIn(details.mimetype, ("text/javascript", "application/javascript"))
+
+    def test_chart_containers_and_text_legend(self):
+        controls = self.page.by_id
+        self.assertEqual(controls["daily-chart"]["role"], "img")
+        self.assertIn("每日支出", controls["daily-chart"]["aria-label"])
+        self.assertEqual(controls["category-chart"]["aria-hidden"], "true")
+        self.assertIn("占比", controls["category-legend"]["aria-label"])
+        self.assertNotIn("图暂未开放", self.client.get("/").text)
+
+    def test_charts_use_local_modules_and_the_existing_month_request(self):
+        modules = {}
+        for name in ("details", "charts", "money"):
+            response = self.client.get(f"/static/js/{name}.js")
+            self.addCleanup(response.close)
+            self.assertEqual(response.status_code, 200)
+            self.assertIn(response.mimetype, ("text/javascript", "application/javascript"))
+            modules[name] = response.text
+        self.assertIn("./charts.js", modules["details"])
+        self.assertIn("./money.js", modules["charts"])
+        self.assertIn("/api/month-view", modules["details"])
+        self.assertNotIn("fetch(", modules["charts"])
 
     def test_local_resources(self):
         self.assertIn("/static/vendor/echarts/echarts.min.js", self.page.urls)

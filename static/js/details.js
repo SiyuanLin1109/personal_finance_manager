@@ -1,23 +1,18 @@
-// 首页、切月和保存后的明细查询共用同一个入口。
+import { renderCharts, showChartMessage } from "./charts.js";
+import { formatYuan } from "./money.js";
+
+// 首页、切月和保存后的明细与图表共用同一份月报。
 const selectedMonth = document.querySelector("#selected-month");
 const list = document.querySelector("#entry-list");
 const status = document.querySelector("#ledger-status");
 const retry = document.querySelector("#reload-entries");
 const actions = document.querySelector("#entry-actions");
 const entryByRow = new WeakMap();
-const numberFormat = new Intl.NumberFormat("zh-CN");
 let requestNumber = 0;
 
-// 编辑框用无符号的十进制文本，明细和删除确认另加方向及千位分隔符。
-export function amountYuan(cents) {
-  const digits = String(cents).padStart(3, "0");
-  return digits.slice(0, -2) + "." + digits.slice(-2);
-}
-
 function signedAmount(entry) {
-  const [yuan, fraction] = amountYuan(entry.amount_cents).split(".");
   const sign = entry.direction === "income" ? "+" : "−";
-  return sign + numberFormat.format(BigInt(yuan)) + "." + fraction;
+  return sign + formatYuan(entry.amount_cents);
 }
 
 function showMessage(message) {
@@ -64,6 +59,7 @@ export async function loadEntries(notice = "", failureNotice = notice) {
   retry.hidden = true;
   list.setAttribute("aria-busy", "true");
   showMessage("正在加载明细…");
+  showChartMessage("正在加载图表…");
   try {
     const response = await fetch("/api/month-view", {
       method: "POST",
@@ -74,9 +70,9 @@ export async function loadEntries(notice = "", failureNotice = notice) {
     if (!response.ok) throw new Error();
     const text = await response.text();
     if (current !== requestNumber) return;
-    // 保留大额整数分及行编号的原始数字，避免舍入后编辑或删除错误的记录。
+    // 明细编号、金额及每日数组中的整数都可能超出 JS 安全整数范围。
     const result = JSON.parse(text, (key, value, context) => {
-      if ((key === "amount_cents" || key === "id") && !Number.isSafeInteger(value)) {
+      if (Number.isInteger(value) && !Number.isSafeInteger(value)) {
         return context.source;
       }
       return value;
@@ -85,11 +81,13 @@ export async function loadEntries(notice = "", failureNotice = notice) {
       throw new Error();
     }
     renderEntries(result.data.entries);
+    renderCharts(result.data);
   } catch {
     if (current !== requestNumber) return;
     status.className = "failure";
     status.textContent = failureNotice ? failureNotice + "，明细加载失败" : "明细加载失败";
     showMessage("明细加载失败，请点击上方“重新加载”");
+    showChartMessage("图表加载失败，请重新加载");
     retry.hidden = false;
   } finally {
     if (current === requestNumber) list.setAttribute("aria-busy", "false");

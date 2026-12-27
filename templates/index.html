@@ -6,9 +6,9 @@
   <title>个人账本 · {{ today.year }} 年 {{ today.month }} 月</title>
   <link rel="icon" href="{{ url_for('static', filename='ledger.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/ledger.css') }}">
+  <script defer src="{{ url_for('static', filename='vendor/echarts/echarts.min.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='js/month.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='js/entry.js') }}"></script>
-  <script defer src="{{ url_for('static', filename='vendor/echarts/echarts.min.js') }}"></script>
 </head>
 <body>
   <header class="topbar">
@@ -148,7 +148,7 @@
   </template>
 
   <main class="container">
-    <!-- T13 接入明细，统计区域在各自的任务中接入。 -->
+    <!-- 汇总、预算与小额区域在各自的任务中接入。 -->
     <section class="summary" aria-label="月度收支">
       <div class="card metric">
         <span class="symbol income" aria-hidden="true">↙</span>
@@ -166,20 +166,25 @@
 
     <section class="card analysis" aria-labelledby="daily-heading">
       <div class="heading"><h2 id="daily-heading">每日支出</h2><span>单位：元</span></div>
-      <div class="empty-chart" id="daily-chart">
+      <div id="daily-chart" role="img" aria-label="每日支出柱形图" hidden></div>
+      <div class="empty-chart">
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <path d="M6 6v36h36M16 33V23m10 10V10m10 23V17"/>
         </svg>
-        <p>每日支出图暂未开放</p>
+        <p>正在加载图表…</p>
       </div>
     </section>
     <section class="card analysis" aria-labelledby="category-heading">
       <div class="heading"><h2 id="category-heading">分类支出</h2><span>单位：元</span></div>
-      <div class="empty-chart" id="category-chart">
+      <div class="category-content" hidden>
+        <div id="category-chart" aria-hidden="true"></div>
+        <ul id="category-legend" aria-label="各类别支出金额和占比"></ul>
+      </div>
+      <div class="empty-chart">
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <path d="M21 6a18 18 0 1 0 21 21H21ZM27 5v16h16A19 19 0 0 0 27 5Z"/>
         </svg>
-        <p>分类支出图暂未开放</p>
+        <p>正在加载图表…</p>
       </div>
     </section>
 

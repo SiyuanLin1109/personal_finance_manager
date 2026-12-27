@@ -1,4 +1,5 @@
-import { amountYuan, bindEntryActions, loadEntries } from "./details.js";
+import { bindEntryActions, loadEntries } from "./details.js";
+import { amountYuan } from "./money.js";
 
 const dialog = document.querySelector("#entry-dialog");
 const form = document.querySelector("#entry-form");
