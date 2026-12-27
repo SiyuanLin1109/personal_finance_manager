@@ -1,10 +1,11 @@
-"""账本初始化信息、收支选项、记账、小额上限与月度视图接口。"""
+"""账本初始化信息、收支选项、记账、小额上限、预算与月度视图接口。"""
 
 import sqlite3
 from datetime import date
 
 from flask import Blueprint, request
 
+from budgets import BudgetExceeded, query_budget, save_budget
 from db import get_db
 from reports import build_month_report
 from validation import (
@@ -69,6 +70,25 @@ def bootstrap():
             "limit_cents": _small_limit_cents(connection),
         },
     }
+
+
+@ledger_api.put("/budgets/<month>")
+def put_budget(month: str):
+    month = validate_month(month)
+    data = _request_data()
+    try:
+        budget = save_budget(get_db(), month, data)
+    except BudgetExceeded as error:
+        return {
+            "ok": False,
+            "error": {
+                "code": "BUDGET_EXCEEDED",
+                "field": "categories",
+                "message": str(error),
+                "excess_cents": error.excess_cents,
+            },
+        }, 422
+    return {"ok": True, "data": {"month": month, "budget": budget}}
 
 
 @ledger_api.put("/settings/small-limit")
@@ -215,8 +235,11 @@ def query_month_entries(connection: sqlite3.Connection, month: str) -> list[dict
 def month_view():
     month = validate_month(_request_data().get("month"))
     with get_db() as connection:
-        # 显式开启读事务，让明细和上限来自同一份 SQLite 快照。
+        # 显式开启读事务，让明细、上限和预算额度来自同一份 SQLite 快照。
         connection.execute("BEGIN")
         entries = query_month_entries(connection, month)
         limit_cents = _small_limit_cents(connection)
-    return {"ok": True, "data": build_month_report(month, entries, limit_cents)}
+        budget = query_budget(connection, month)
+    report = build_month_report(month, entries, limit_cents)
+    report["budget"] = budget
+    return {"ok": True, "data": report}
