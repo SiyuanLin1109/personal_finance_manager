@@ -121,6 +121,26 @@
     </form>
   </dialog>
 
+  <dialog id="limit-dialog" aria-labelledby="limit-heading" aria-describedby="limit-hint">
+    <h2 id="limit-heading">调整小额上限</h2>
+    <p id="limit-hint">修改后，所有月份的小额消费都会按新上限重新统计。</p>
+    <form id="limit-form" novalidate autocomplete="off">
+      <div class="entry-field">
+        <label for="limit-yuan">单笔支出上限（元）</label>
+        <div class="amount-box">
+          <span aria-hidden="true">¥</span>
+          <input id="limit-yuan" name="limit_yuan" type="text" inputmode="decimal"
+                 required autofocus aria-describedby="limit-error">
+        </div>
+        <p class="field-error" id="limit-error" role="alert"></p>
+      </div>
+      <div class="entry-actions">
+        <button type="button" class="cancel" id="cancel-limit">取消</button>
+        <button type="submit" id="save-limit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="delete-dialog" aria-labelledby="delete-heading"
           aria-describedby="delete-details delete-amount">
     <div class="delete-title">
@@ -148,19 +168,18 @@
   </template>
 
   <main class="container">
-    <!-- 汇总、预算与小额区域在各自的任务中接入。 -->
     <section class="summary" aria-label="月度收支">
       <div class="card metric">
         <span class="symbol income" aria-hidden="true">↙</span>
-        <h2>本月收入</h2><strong>—</strong>
+        <h2>本月收入</h2><strong id="monthly-income">—</strong>
       </div>
       <div class="card metric">
         <span class="symbol expense" aria-hidden="true">↗</span>
-        <h2>本月支出</h2><strong>—</strong>
+        <h2>本月支出</h2><strong id="monthly-expense">—</strong>
       </div>
       <div class="card metric balance">
         <span class="symbol" aria-hidden="true">=</span>
-        <h2>本月结余</h2><strong>—</strong>
+        <h2>本月结余</h2><strong id="monthly-balance">—</strong>
       </div>
     </section>
 
@@ -196,12 +215,15 @@
       </div>
     </section>
     <section class="card small">
-      <div class="heading"><h2>小额消费</h2><button type="button" disabled>调整上限</button></div>
+      <div class="heading">
+        <h2>小额消费</h2>
+        <button type="button" id="adjust-limit" aria-haspopup="dialog" disabled>调整上限</button>
+      </div>
       <dl>
-        <div><dt>小额笔数</dt><dd>—</dd></div>
-        <div><dt>小额合计</dt><dd>—</dd></div>
+        <div><dt>小额笔数</dt><dd id="small-count">—</dd></div>
+        <div><dt>小额合计</dt><dd id="small-total">—</dd></div>
       </dl>
-      <p>单笔支出低于上限时计入，已包含在本月支出中。</p>
+      <p>单笔支出低于 <span id="small-limit">—</span> 元，已计入本月支出。</p>
     </section>
 
     <section class="card entries">

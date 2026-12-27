@@ -124,6 +124,34 @@ class HomeTests(unittest.TestCase):
         self.assertEqual(details.status_code, 200)
         self.assertIn(details.mimetype, ("text/javascript", "application/javascript"))
 
+    def test_monthly_summary_and_small_expense_controls(self):
+        controls = self.page.by_id
+        for field in ("monthly-income", "monthly-expense", "monthly-balance",
+                      "small-count", "small-total", "small-limit"):
+            self.assertIn(field, controls)
+        self.assertEqual(controls["adjust-limit"]["aria-haspopup"], "dialog")
+        self.assertIn("disabled", controls["adjust-limit"])
+        module = self.client.get("/static/js/summary.js")
+        self.addCleanup(module.close)
+        self.assertEqual(module.status_code, 200)
+        self.assertIn("./money.js", module.text)
+        self.assertNotIn("/api/month-view", module.text)
+
+    def test_limit_dialog_has_scope_hint_and_field_error(self):
+        controls = self.page.by_id
+        dialog = controls["limit-dialog"]
+        self.assertIn(dialog["aria-labelledby"], controls)
+        self.assertEqual(dialog["aria-describedby"], "limit-hint")
+        self.assertIn("所有月份的小额消费都会按新上限重新统计", self.client.get("/").text)
+        field = controls["limit-yuan"]
+        self.assertEqual(field["name"], "limit_yuan")
+        self.assertEqual(field["type"], "text")
+        self.assertEqual(field["inputmode"], "decimal")
+        self.assertIn("required", field)
+        self.assertEqual(controls[field["aria-describedby"]]["role"], "alert")
+        self.assertEqual(controls["cancel-limit"]["type"], "button")
+        self.assertEqual(controls["save-limit"]["type"], "submit")
+
     def test_chart_containers_and_text_legend(self):
         controls = self.page.by_id
         self.assertEqual(controls["daily-chart"]["role"], "img")

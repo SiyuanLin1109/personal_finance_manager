@@ -1,7 +1,8 @@
 import { renderCharts, showChartMessage } from "./charts.js";
 import { formatYuan } from "./money.js";
+import { bindLimitForm, renderSummary } from "./summary.js";
 
-// 首页、切月和保存后的明细与图表共用同一份月报。
+// 首页、切月和保存后的汇总、明细与图表共用同一份月报。
 const selectedMonth = document.querySelector("#selected-month");
 const list = document.querySelector("#entry-list");
 const status = document.querySelector("#ledger-status");
@@ -58,6 +59,7 @@ export async function loadEntries(notice = "", failureNotice = notice) {
   status.textContent = notice;
   retry.hidden = true;
   list.setAttribute("aria-busy", "true");
+  renderSummary();
   showMessage("正在加载明细…");
   showChartMessage("正在加载图表…");
   try {
@@ -82,6 +84,7 @@ export async function loadEntries(notice = "", failureNotice = notice) {
     }
     renderEntries(result.data.entries);
     renderCharts(result.data);
+    renderSummary(result.data);
   } catch {
     if (current !== requestNumber) return;
     status.className = "failure";
@@ -96,6 +99,7 @@ export async function loadEntries(notice = "", failureNotice = notice) {
 
 // 即使刚才保存成功，也只重试读取，避免重复记账。
 retry.addEventListener("click", () => loadEntries());
+bindLimitForm(loadEntries);
 
 const deleteDialog = document.querySelector("#delete-dialog");
 const deleteError = document.querySelector("#delete-error");
