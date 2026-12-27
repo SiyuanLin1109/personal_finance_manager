@@ -174,11 +174,24 @@ class HomeTests(unittest.TestCase):
     def test_budget_state_waits_for_selected_month(self):
         controls = self.page.by_id
         self.assertIn("budget-status", controls)
+        self.assertIn("hidden", controls["budget-progress"])
         for name in ("set-budget", "adjust-budget"):
             self.assertIn("hidden", controls[name])
             self.assertEqual(controls[name]["aria-haspopup"], "dialog")
             self.assertNotIn("disabled", controls[name])
         self.assertNotIn("未设置预算", self.client.get("/").text)
+
+    def test_budget_table_has_units_and_a_separate_usage_label(self):
+        controls = self.page.by_id
+        for name in ("budget-title", "budget-rows", "budget-row"):
+            self.assertIn(name, controls)
+        html = self.client.get("/").text
+        self.assertIn('<table aria-labelledby="budget-title">', html)
+        for heading in ("预算项", "已用 / 额度（元）", "剩余（元）", "使用率"):
+            self.assertIn(f'<th scope="col">{heading}</th>', html)
+        self.assertIn('<th scope="row">', html)
+        self.assertIn('<progress max="100">', html)
+        self.assertIn('class="budget-badge"', html)
 
     def test_budget_dialog_describes_month_total_and_category_errors(self):
         controls = self.page.by_id

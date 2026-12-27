@@ -1,6 +1,12 @@
 import { amountError, amountYuan, formatYuan } from "./money.js";
 
 const status = document.querySelector("#budget-status");
+const placeholder = document.querySelector(".empty-budget");
+const progress = document.querySelector("#budget-progress");
+const rows = document.querySelector("#budget-rows");
+const rowTemplate = document.querySelector("#budget-row");
+const percent = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 });
+const labels = { normal: "正常", warning: "接近上限", exhausted: "已用完", over: "已超支" };
 const setup = document.querySelector("#set-budget");
 const adjust = document.querySelector("#adjust-budget");
 const dialog = document.querySelector("#budget-dialog");
@@ -18,19 +24,52 @@ const save = document.querySelector("#save-budget");
 let savedBudget;
 let optionsRequest;
 
+function appendProgress(fragment, name, item) {
+  const row = rowTemplate.content.firstElementChild.cloneNode(true);
+  // 直接用月报的预警状态。显示为 80% 时，原始比例仍可能低于 80%。
+  row.dataset.status = item.status;
+  row.querySelector(".budget-name").textContent = name;
+  row.querySelector(".budget-badge").textContent = labels[item.status];
+  row.querySelector(".budget-amounts").textContent =
+    formatYuan(item.spent_cents) + " / " + formatYuan(item.amount_cents);
+  row.querySelector(".budget-remaining").textContent = formatYuan(item.remaining_cents);
+
+  const usage = percent.format(item.budget_usage) + "%";
+  const bar = row.querySelector("progress");
+  bar.value = Math.min(item.budget_usage, 100);
+  bar.setAttribute("aria-label", name + "使用率");
+  bar.setAttribute("aria-valuetext", usage + "，" + labels[item.status]);
+  row.querySelector(".budget-usage span").textContent = usage;
+  fragment.append(row);
+
+  if (item.status === "over") {
+    const note = document.createElement("tr");
+    note.className = "budget-over";
+    const cell = note.insertCell();
+    cell.colSpan = 4;
+    cell.textContent = "超支 " + formatYuan(item.over_cents) + " 元，仍可记账";
+    fragment.append(note);
+  }
+}
+
 export function renderBudget(report) {
   savedBudget = report?.budget;
   setup.hidden = savedBudget !== null;
   adjust.hidden = !savedBudget;
-  if (!report) {
-    status.textContent = "—";
-    return;
+  placeholder.hidden = Boolean(savedBudget);
+  progress.hidden = !savedBudget;
+  status.textContent = savedBudget === null ? "未设置预算" : "—";
+  const fragment = document.createDocumentFragment();
+  if (savedBudget) {
+    appendProgress(fragment, "总预算", savedBudget.total);
+    for (const item of savedBudget.categories) {
+      appendProgress(fragment, item.category_name, item);
+    }
   }
+  rows.replaceChildren(fragment);
+  if (!report) return;
   month.dateTime = report.month;
   month.textContent = document.querySelector("#selected-month").textContent;
-  status.textContent = savedBudget
-    ? "本月总预算 ¥ " + formatYuan(savedBudget.total.amount_cents)
-    : "未设置预算";
 }
 
 function setError(input, message) {

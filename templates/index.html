@@ -251,15 +251,46 @@
       </div>
     </section>
 
-    <section class="card budget">
+    <section class="card budget" aria-labelledby="budget-title">
       <div class="heading">
-        <h2>预算进度</h2>
+        <h2 id="budget-title">预算进度</h2>
         <button type="button" id="adjust-budget" aria-haspopup="dialog" hidden>调整预算</button>
       </div>
       <div class="empty-budget">
         <span id="budget-status">—</span>
         <button type="button" id="set-budget" aria-haspopup="dialog" hidden>设置预算</button>
       </div>
+      <div id="budget-progress" hidden>
+        <table aria-labelledby="budget-title">
+          <thead>
+            <tr>
+              <th scope="col">预算项</th>
+              <th scope="col">已用 / 额度（元）</th>
+              <th scope="col">剩余（元）</th>
+              <th scope="col">使用率</th>
+            </tr>
+          </thead>
+          <tbody id="budget-rows"></tbody>
+        </table>
+      </div>
+      <template id="budget-row">
+        <tr>
+          <th scope="row">
+            <div class="budget-item">
+              <span class="budget-name"></span>
+              <span class="budget-badge"></span>
+            </div>
+          </th>
+          <td class="budget-amounts"></td>
+          <td class="budget-remaining"></td>
+          <td>
+            <div class="budget-usage">
+              <progress max="100"></progress>
+              <span></span>
+            </div>
+          </td>
+        </tr>
+      </template>
     </section>
     <section class="card small">
       <div class="heading">
