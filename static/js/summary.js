@@ -3,8 +3,6 @@ import { amountError, amountYuan, formatYuan } from "./money.js";
 const income = document.querySelector("#monthly-income");
 const expense = document.querySelector("#monthly-expense");
 const balance = document.querySelector("#monthly-balance");
-const budgetStatus = document.querySelector("#budget-status");
-const setBudget = document.querySelector("#set-budget");
 const count = document.querySelector("#small-count");
 const total = document.querySelector("#small-total");
 const limit = document.querySelector("#small-limit");
@@ -27,20 +25,14 @@ function displayAmount(element, cents) {
 export function renderSummary(report) {
   adjust.disabled = !report;
   smallNote.hidden = !report;
-  setBudget.hidden = report?.budget !== null;
   if (!report) {
-    budgetStatus.textContent = "—";
     for (const field of [income, expense, balance, count, total, limit]) {
       field.textContent = "—";
       field.classList.remove("long-amount");
     }
     return;
   }
-  const { summary, small, budget } = report;
-  // 是否设置预算与当月有没有支出相互独立，只读本月已有的额度。
-  budgetStatus.textContent = budget === null
-    ? "未设置预算"
-    : "本月总预算 ¥ " + formatYuan(budget.total.amount_cents);
+  const { summary, small } = report;
   displayAmount(income, summary.income_cents);
   displayAmount(expense, summary.expense_cents);
   displayAmount(balance, summary.balance_cents);

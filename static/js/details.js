@@ -1,3 +1,4 @@
+import { bindBudgetForm, renderBudget } from "./budget.js";
 import { renderCharts, showChartMessage } from "./charts.js";
 import { formatYuan } from "./money.js";
 import { bindLimitForm, renderSummary } from "./summary.js";
@@ -60,6 +61,7 @@ function setLoading(loading) {
 
 function clearReport(entriesMessage, chartMessage) {
   renderSummary();
+  renderBudget();
   showMessage(entriesMessage);
   showChartMessage(chartMessage);
 }
@@ -102,6 +104,7 @@ export async function loadEntries(notice = "", failureNotice = notice) {
     const report = result.data;
     if (!result.ok || !hasMonthData(report, month)) throw new Error();
     renderSummary(report);
+    renderBudget(report);
     renderEntries(report.entries);
     renderCharts(report);
   } catch {
@@ -118,6 +121,7 @@ export async function loadEntries(notice = "", failureNotice = notice) {
 // 即使刚才保存成功，也只重试读取，避免重复记账。
 retry.addEventListener("click", () => loadEntries());
 bindLimitForm(loadEntries);
+bindBudgetForm(loadEntries);
 
 const deleteDialog = document.querySelector("#delete-dialog");
 const deleteError = document.querySelector("#delete-error");

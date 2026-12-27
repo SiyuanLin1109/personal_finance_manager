@@ -174,8 +174,44 @@ class HomeTests(unittest.TestCase):
     def test_budget_state_waits_for_selected_month(self):
         controls = self.page.by_id
         self.assertIn("budget-status", controls)
-        self.assertIn("hidden", controls["set-budget"])
+        for name in ("set-budget", "adjust-budget"):
+            self.assertIn("hidden", controls[name])
+            self.assertEqual(controls[name]["aria-haspopup"], "dialog")
+            self.assertNotIn("disabled", controls[name])
         self.assertNotIn("未设置预算", self.client.get("/").text)
+
+    def test_budget_dialog_describes_month_total_and_category_errors(self):
+        controls = self.page.by_id
+        dialog = controls["budget-dialog"]
+        self.assertEqual(dialog["aria-labelledby"].split(), ["budget-heading", "budget-month"])
+        for target in dialog["aria-labelledby"].split():
+            self.assertIn(target, controls)
+        total = controls["total-yuan"]
+        self.assertEqual(total["name"], "total_yuan")
+        self.assertEqual(total["inputmode"], "decimal")
+        self.assertEqual(total["type"], "text")
+        self.assertIn("required", total)
+        self.assertEqual(controls[total["aria-describedby"]]["role"], "alert")
+        self.assertIn("budget-categories", controls)
+        self.assertIn("budget-category", controls)
+        self.assertIn("留空或清空", self.client.get("/").text)
+        self.assertEqual(controls["budget-error"]["role"], "alert")
+
+    def test_budget_save_waits_for_options_and_uses_shared_reload(self):
+        controls = self.page.by_id
+        self.assertEqual(controls["save-budget"]["type"], "submit")
+        self.assertIn("disabled", controls["save-budget"])
+        for name in ("retry-budget", "cancel-budget"):
+            self.assertEqual(controls[name]["type"], "button")
+        self.assertIn("hidden", controls["retry-budget"])
+        module = self.client.get("/static/js/budget.js")
+        self.addCleanup(module.close)
+        self.assertEqual(module.status_code, 200)
+        self.assertIn("./money.js", module.text)
+        self.assertNotIn("/api/month-view", module.text)
+        details = self.client.get("/static/js/details.js")
+        self.addCleanup(details.close)
+        self.assertIn("./budget.js", details.text)
 
     def test_charts_use_local_modules_and_the_existing_month_request(self):
         modules = {}

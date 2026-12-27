@@ -121,6 +121,48 @@
     </form>
   </dialog>
 
+  <dialog id="budget-dialog" aria-labelledby="budget-heading budget-month">
+    <div class="heading">
+      <h2 id="budget-heading">设置预算</h2>
+      <time id="budget-month"></time>
+    </div>
+    <form id="budget-form" novalidate autocomplete="off">
+      <div class="budget-fields">
+        <div class="entry-field">
+          <label for="total-yuan">总预算（元）</label>
+          <div class="amount-box">
+            <span aria-hidden="true">¥</span>
+            <input id="total-yuan" name="total_yuan" type="text" inputmode="decimal"
+                   required autofocus placeholder="0.00" aria-describedby="total-error">
+          </div>
+          <p class="field-error" id="total-error" role="alert"></p>
+        </div>
+        <fieldset aria-describedby="budget-hint budget-error">
+          <legend>分类预算（元）<span>选填</span></legend>
+          <p id="budget-hint">分类合计不能超过总预算。留空或清空表示不单设额度。</p>
+          <p id="budget-loading" role="status"></p>
+          <div id="budget-categories"></div>
+        </fieldset>
+      </div>
+      <p class="field-error" id="budget-error" role="alert" tabindex="-1"></p>
+      <div class="entry-actions">
+        <button type="button" class="cancel" id="cancel-budget">取消</button>
+        <button type="button" id="retry-budget" hidden>重新加载</button>
+        <button type="submit" id="save-budget" disabled>保存预算</button>
+      </div>
+    </form>
+  </dialog>
+  <template id="budget-category">
+    <div class="entry-field">
+      <label></label>
+      <div class="amount-box">
+        <span aria-hidden="true">¥</span>
+        <input type="text" inputmode="decimal" placeholder="未设置">
+      </div>
+      <p class="field-error" role="alert"></p>
+    </div>
+  </template>
+
   <dialog id="limit-dialog" aria-labelledby="limit-heading" aria-describedby="limit-hint">
     <h2 id="limit-heading">调整小额上限</h2>
     <p id="limit-hint">修改后，所有月份的小额消费都会按新上限重新统计。</p>
@@ -210,10 +252,13 @@
     </section>
 
     <section class="card budget">
-      <h2>预算进度</h2>
+      <div class="heading">
+        <h2>预算进度</h2>
+        <button type="button" id="adjust-budget" aria-haspopup="dialog" hidden>调整预算</button>
+      </div>
       <div class="empty-budget">
         <span id="budget-status">—</span>
-        <button type="button" id="set-budget" disabled hidden>设置预算</button>
+        <button type="button" id="set-budget" aria-haspopup="dialog" hidden>设置预算</button>
       </div>
     </section>
     <section class="card small">
