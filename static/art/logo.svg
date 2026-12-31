@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="23 26 52 54" fill="#1c1c24">
+  <defs><path id="star" d="M0-12Q1-1 11 0 1 1 0 12-1 1-11 0-1-1 0-12Z"/></defs>
+<g transform="translate(49 54) rotate(-26)" fill="#d6fb66">
+      <circle r="16.5"/>
+      <ellipse rx="24" ry="6.7" fill="none" stroke="#1c1d23" stroke-width="6"/>
+      <ellipse rx="24" ry="6.7" fill="none" stroke="#d6fb66" stroke-width="2.6"/>
+      <path d="M-15-4a15.5 15.5 0 0 1 30 0v4h-30Z"/>
+    </g>
+    <use xlink:href="#star" transform="translate(65 35) scale(.58)" fill="#d6fb66"/>
+</svg>

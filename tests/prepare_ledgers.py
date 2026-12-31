@@ -109,6 +109,7 @@ def copy_application(folder: Path) -> None:
     """仅同步应用源码、模板和离线资源，排除项目的 instance 目录。"""
     files = [
         "app.py", "db.py", "schema.sql", "ledger.py", "budgets.py", "reports.py", "validation.py",
+        "orbit.py",
     ]
     sources = {folder / file: PROJECT / file for file in files}
     sources[folder / "start_sample.py"] = PROJECT / "tests" / "start_sample.py"

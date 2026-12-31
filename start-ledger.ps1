@@ -1,6 +1,4 @@
 ﻿param(
-    [ValidateSet('personal', 'empty', 'rehearsal', 'recording')]
-    [string]$Mode,
     [switch]$NoBrowser
 )
 
@@ -43,31 +41,10 @@ function Get-LedgerListeners {
 
 $service = $null
 try {
-    if (-not $Mode) {
-        Write-Host '个人记账与消费分析系统'
-        Write-Host '  1  日常记账（个人账本）'
-        Write-Host '  2  练习（独立账本）'
-        Write-Host '  3  试录（独立账本）'
-        Write-Host '  4  正式录制（独立账本）'
-        Write-Host '  Q  退出'
-        do {
-            $choice = (Read-Host '请选择').Trim()
-        } until ($choice -in '1', '2', '3', '4', 'q')
-        if ($choice -eq 'q') { exit 0 }
-        $Mode = @('personal', 'empty', 'rehearsal', 'recording')[[int]$choice - 1]
+    if ($args.Count) {
+        throw '此入口仅启动个人账本。演示账本请按 README 使用独立命令。'
     }
-
     $ledgerPath = Join-Path $PSScriptRoot 'instance\ledger.sqlite3'
-    $pythonArguments = @('-u', 'app.py')
-    if ($Mode -ne 'personal') {
-        $sampleEntry = 'instance\t24\start_sample.py'
-        $ledgerPath = Join-Path $PSScriptRoot "instance\t24\instance\$Mode.sqlite3"
-        if (-not ((Test-Path -LiteralPath (Join-Path $PSScriptRoot $sampleEntry) -PathType Leaf) -and
-                  (Test-Path -LiteralPath $ledgerPath -PathType Leaf))) {
-            throw '演示副本尚未准备。请激活 finance 环境，在项目目录执行 python -m tests.prepare_ledgers prepare。'
-        }
-        $pythonArguments = @('-u', $sampleEntry, $Mode)
-    }
 
     $listeners = @(Get-LedgerListeners)
     if ($listeners.Count) {
@@ -77,7 +54,7 @@ try {
 
     $python = Find-FinancePython
     Write-Host "正在启动账本 $ledgerPath"
-    $service = Start-Process -FilePath $python -ArgumentList $pythonArguments `
+    $service = Start-Process -FilePath $python -ArgumentList '-u', 'app.py' `
         -WorkingDirectory $PSScriptRoot -NoNewWindow -PassThru
     $startupDeadline = [DateTime]::UtcNow.AddSeconds(20)
     do {
@@ -96,7 +73,7 @@ try {
 
     $url = 'http://127.0.0.1:5000/'
     Write-Host "账本已就绪 $url"
-    Write-Host '请保留此窗口。日常结束或切换账本时，按 Ctrl+C 停止服务。'
+    Write-Host '请保留此窗口。使用结束后按 Ctrl+C 停止服务。'
     if (-not $NoBrowser) {
         try {
             Start-Process -FilePath $url

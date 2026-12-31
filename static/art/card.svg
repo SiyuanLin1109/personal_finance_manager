@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="1074 188 342 212" fill="#1c1c24">
+  <defs><path id="star" d="M0-12Q1-1 11 0 1 1 0 12-1 1-11 0-1-1 0-12Z"/></defs>
+<g fill="none" stroke="#7454c0" stroke-width="1.2" opacity=".55">
+        <path d="M1174 400C1400 352 1205 209 1416 211"/>
+        <path d="M1180 400C1397 350 1212 214 1416 217"/>
+        <path d="M1186 400C1394 348 1219 219 1416 223"/>
+        <path d="M1192 400C1391 346 1226 224 1416 229"/>
+        <path d="M1198 400C1388 344 1233 229 1416 235"/>
+        <path d="M1204 400C1385 342 1240 234 1416 241"/>
+        <path d="M1210 400C1382 340 1247 239 1416 247"/>
+        <path d="M1216 400C1379 338 1254 244 1416 253"/>
+        <path d="M1222 400C1376 336 1261 249 1416 259"/>
+        <path d="M1228 400C1373 334 1268 254 1416 265"/>
+        <path d="M1234 400C1370 332 1275 259 1416 271"/>
+        <path d="M1240 400C1367 330 1282 264 1416 277"/>
+        <path d="M1246 400C1364 328 1289 269 1416 283"/>
+        <path d="M1252 400C1361 326 1296 274 1416 289"/>
+        <path d="M1258 400C1358 324 1303 279 1416 295"/>
+        <path d="M1264 400C1355 322 1310 284 1416 301"/>
+        <path d="M1270 400C1352 320 1317 289 1416 307"/>
+        <path d="M1276 400C1349 318 1324 294 1416 313"/>
+        <path d="M1282 400C1346 316 1331 299 1416 319"/>
+        <path d="M1288 400C1343 314 1338 304 1416 325"/>
+        <path d="M1294 400C1340 312 1345 309 1416 331"/>
+        <path d="M1300 400C1337 310 1352 314 1416 337"/>
+        <path d="M1306 400C1334 308 1359 319 1416 343"/>
+        <path d="M1312 400C1331 306 1366 324 1416 349"/>
+        <path d="M1318 400C1328 304 1373 329 1416 355"/>
+        <path d="M1324 400C1325 302 1380 334 1416 361"/>
+        <path d="M1330 400C1322 300 1387 339 1416 367"/>
+        <path d="M1336 400C1319 298 1394 344 1416 373"/>
+        <path d="M1342 400C1316 296 1401 349 1416 379"/>
+      </g>
+      <use xlink:href="#star" transform="translate(1332 270) scale(1.65)" fill="#f2ecff"/>
+      <use xlink:href="#star" transform="translate(1361 294) scale(.8)" fill="#f2ecff"/>
+      <use xlink:href="#star" transform="translate(1308 245) scale(.55)" fill="#f2ecff"/>
+      <path d="M1369 221q3 4 0 8m5-11q5 7 0 14m5-17q7 10 0 20m5-23q9 13 0 26" fill="none" stroke="#342a47" stroke-width="2.1" stroke-linecap="round"/>
+      <g transform="translate(1100 348)" stroke="#807094" stroke-width=".9">
+        <rect width="38" height="29" rx="6" fill="#e6dffd"/>
+        <path d="M0 10h11l6-5h5l5 5h11M0 19h11l6 5h5l5-5h11M11 10v9m16-9v9M19 0v5m0 19v5" fill="none"/>
+      </g>
+      <g transform="translate(1369 362) rotate(-26)">
+        <circle r="14.5" fill="#2d2247"/>
+        <ellipse rx="22" ry="6" stroke="#dfd2ff" stroke-width="2.6" fill="none"/>
+        <path d="M-14-3A14.3 14.3 0 0 1 14-3Z" fill="#2d2247"/>
+      </g>
+</svg>

@@ -27,7 +27,9 @@ class LedgerInitTests(unittest.TestCase):
             )
             self.assertEqual(
                 {row["name"] for row in tables},
-                {"categories", "channels", "entries", "monthly_budgets", "category_budgets", "settings"},
+                {"categories", "channels", "entries", "monthly_budgets", "category_budgets", "settings",
+                 "account_details", "entry_titles", "transfers", "goals", "deposits",
+                 "bills", "bill_payments", "preferences"},
             )
             index = db.execute("PRAGMA index_xinfo(idx_entries_date_id)")
             self.assertEqual(

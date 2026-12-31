@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="64 18 252 173" fill="#1c1c24">
+  <defs><path id="star" d="M0-12Q1-1 11 0 1 1 0 12-1 1-11 0-1-1 0-12Z"/></defs>
+<g transform="translate(190 106)">
+    <path d="M-110 7C-80 62 95-80 111-28Q127 3 70 2" fill="none" stroke="#1c1d23" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+    <g transform="translate(-83 -23) scale(1.1)">
+    <use xlink:href="#star" fill="#1c1d23"/>
+    </g>
+    <g transform="translate(85 26) scale(.7)">
+    <use xlink:href="#star" fill="#1c1d23"/>
+    </g>
+    <g transform="translate(0 0) rotate(9)">
+    <path d="M-55-28h14v-8h18v8h10l8-13h27l7 13h24q8 0 8 9v46q0 9-8 9H-54q-8 0-8-9v-46q0-9 7-9Z" fill="#faf8ed" stroke="#1c1d23" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="-61" y="-12" width="121" height="35" rx="0" fill="#9780ed" stroke="#1c1d23"/>
+    <rect x="-50" y="-5" width="13" height="21" rx="4" fill="#1c1d23" stroke="none"/>
+    <circle cx="6" cy="6" r="32" fill="#e4ff8b" stroke="#1c1d23" stroke-width="3"/>
+    <circle cx="6" cy="6" r="23" fill="#1c1d23" stroke="none" stroke-width="1"/>
+    <circle cx="6" cy="6" r="17" fill="#453d64" stroke="none" stroke-width="1"/>
+    <g transform="translate(11 -1) scale(.82)">
+    <use xlink:href="#star" fill="#fff"/>
+    </g>
+    <circle cx="0" cy="13" r="3" fill="#fff" stroke="none" stroke-width="1"/>
+    <circle cx="48" cy="-19" r="4" fill="#ff9066" stroke="#1c1d23" stroke-width="2"/>
+    <rect x="1" y="-36" width="16" height="6" rx="2" fill="#1c1d23" stroke="none"/>
+    </g>
+    </g>
+</svg>

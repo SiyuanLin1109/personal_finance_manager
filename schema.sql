@@ -1,4 +1,4 @@
--- 仅初始化同版本账本。后续表结构变更需要单独迁移。
+-- 以新增表扩展旧账本，重复启动不覆盖已有记录。
 PRAGMA foreign_keys = ON;
 BEGIN IMMEDIATE;
 
@@ -53,6 +53,74 @@ CREATE TABLE IF NOT EXISTS settings (
     limit_cents INTEGER NOT NULL
         CHECK (typeof(limit_cents) = 'integer' AND limit_cents > 0)
 );
+
+CREATE TABLE IF NOT EXISTS account_details (
+    channel_id INTEGER PRIMARY KEY REFERENCES channels(id),
+    opening_cents INTEGER NOT NULL,
+    suffix TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS entry_titles (
+    entry_id INTEGER PRIMARY KEY REFERENCES entries(id) ON DELETE CASCADE,
+    title TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS transfers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    occurred_on TEXT NOT NULL,
+    source_id INTEGER NOT NULL REFERENCES channels(id),
+    destination_id INTEGER NOT NULL REFERENCES channels(id),
+    amount_cents INTEGER NOT NULL CHECK(amount_cents > 0),
+    CHECK(source_id <> destination_id)
+);
+
+CREATE TABLE IF NOT EXISTS goals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    target_cents INTEGER NOT NULL CHECK(target_cents > 0),
+    deadline TEXT NOT NULL,
+    icon TEXT NOT NULL
+);
+
+-- 存入是对已有资金的标记，不是新的支出。
+CREATE TABLE IF NOT EXISTS deposits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    goal_id INTEGER NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+    channel_id INTEGER NOT NULL REFERENCES channels(id),
+    amount_cents INTEGER NOT NULL CHECK(amount_cents > 0),
+    occurred_on TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS bills (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    amount_cents INTEGER NOT NULL CHECK(amount_cents > 0),
+    day INTEGER NOT NULL CHECK(day BETWEEN 1 AND 31),
+    start_month TEXT NOT NULL,
+    channel_id INTEGER NOT NULL REFERENCES channels(id),
+    category_id INTEGER NOT NULL REFERENCES categories(id)
+);
+
+CREATE TABLE IF NOT EXISTS bill_payments (
+    bill_id INTEGER NOT NULL REFERENCES bills(id) ON DELETE CASCADE,
+    month TEXT NOT NULL,
+    entry_id INTEGER UNIQUE NOT NULL REFERENCES entries(id) ON DELETE CASCADE,
+    PRIMARY KEY(bill_id, month)
+);
+
+CREATE TABLE IF NOT EXISTS preferences (
+    id INTEGER PRIMARY KEY CHECK(id = 1),
+    nickname TEXT NOT NULL DEFAULT '我',
+    theme TEXT NOT NULL DEFAULT 'light',
+    channel_id INTEGER REFERENCES channels(id),
+    direction TEXT NOT NULL DEFAULT 'expense',
+    hide_amounts INTEGER NOT NULL DEFAULT 0,
+    budget_alert INTEGER NOT NULL DEFAULT 1,
+    bill_alert INTEGER NOT NULL DEFAULT 1,
+    daily_alert INTEGER NOT NULL DEFAULT 0,
+    weekly_alert INTEGER NOT NULL DEFAULT 0
+);
+INSERT OR IGNORE INTO preferences(id) VALUES (1);
 
 INSERT INTO categories(direction, name) VALUES
     ('expense', '服饰'), ('expense', '餐饮'), ('expense', '居住'),

@@ -7,6 +7,7 @@ from flask import Blueprint, request
 
 from budgets import BudgetExceeded, load_month_budget, save_budget
 from db import get_db
+from orbit import orbit, save_title, workspace
 from reports import build_month_report, month_bounds
 from validation import (
     ValidationError,
@@ -20,6 +21,7 @@ from validation import (
 
 
 ledger_api = Blueprint("ledger", __name__, url_prefix="/api")
+ledger_api.register_blueprint(orbit)
 
 
 @ledger_api.errorhandler(400)
@@ -154,6 +156,7 @@ def add_entry():
             entry,
         )
 
+        save_title(connection, cursor.lastrowid, data)
     month = entry["occurred_on"][:7]
     return {"ok": True, "data": {"id": cursor.lastrowid, "affected_months": [month]}}, 201
 
@@ -184,7 +187,10 @@ def change_entry(entry_id: str):
         if request.method == "DELETE":
             cursor = connection.execute("DELETE FROM entries WHERE id = ?", (record_id,))
         else:
+            if connection.execute("SELECT 1 FROM bill_payments WHERE entry_id=?", (record_id,)).fetchone():
+                raise ValidationError("id", "周期账单已关联此笔支出，如需更正请先删除该笔流水")
             entry = validate_entry(connection, data)
+            save_title(connection, record_id, data)
             if entry["direction"] != original["direction"]:
                 raise ValidationError("direction", "更正时不能变更收支方向")
             cursor = connection.execute(
@@ -226,7 +232,8 @@ def query_month_entries(connection: sqlite3.Connection, month: str) -> list[dict
 
 @ledger_api.post("/month-view")
 def month_view():
-    month = validate_month(_request_data().get("month"))
+    data = _request_data()
+    month = validate_month(data.get("month"))
     with get_db() as connection:
         # 切月可能补齐多个月份。先取得写锁，生成额度与读取月报一起提交或回滚。
         connection.execute("BEGIN IMMEDIATE")
@@ -234,4 +241,7 @@ def month_view():
         entries = query_month_entries(connection, month)
         limit_cents = _small_limit_cents(connection)
         report = build_month_report(month, entries, limit_cents, budget)
+        if data.get("workspace") is True:
+            report["workspace"] = workspace(connection, report)
+            report["options"] = bootstrap()["data"]
     return {"ok": True, "data": report}

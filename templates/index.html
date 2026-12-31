@@ -3,25 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>个人账本 · {{ today.year }} 年 {{ today.month }} 月</title>
-  <link rel="icon" href="{{ url_for('static', filename='ledger.svg') }}">
+  <title>星球账本 · {{ today.year }} 年 {{ today.month }} 月</title>
+  <link rel="icon" href="{{ url_for('static', filename='art/logo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/ledger.css') }}">
   <script defer src="{{ url_for('static', filename='vendor/echarts/echarts.min.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='js/month.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='js/entry.js') }}"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="container toolbar">
-      <div class="brand">
-        <img src="{{ url_for('static', filename='ledger.svg') }}" width="40" height="40" alt="">
-        <h1>个人账本</h1>
-        <div class="feedback">
-          <span id="ledger-status" role="status"></span>
-          <button type="button" id="reload-entries" hidden>重新加载</button>
-        </div>
-      </div>
-
+  <aside id="sidebar">
+    <div class="brand"><img src="/static/art/logo.svg" alt="">星球账本</div>
+    <nav aria-label="主菜单">
+      <small>工作台</small>
+      <button type="button" data-page="home"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-9-8h7v7h-7zM2-8h7v7H2zM-9 3h7v6h-7zm11 0h7v6H2z"/></svg><span>财务总览</span></button>
+      <button type="button" data-page="transactions"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-9-5H8L4-9M9 5H-8l4 4"/></svg><span>交易流水</span></button>
+      <button type="button" data-page="accounts"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M8-4v-4q0-2-3-1L-7-6q-2 .5-2 3v9q0 3 3 3H8q2 0 2-2V-2q0-2-2-2H-8m18 4H5a2.5 2.5 0 0 0 0 5h5M6 2.5h.3"/></svg><span>我的账户</span></button>
+      <button type="button" data-page="analytics"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-8 8V1M-1 8V-8M6 8V-3"/></svg><span>收支分析</span></button>
+      <small>财务规划</small>
+      <button type="button" data-page="budget"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-2-9a9 9 0 1 0 11 11H-2ZM2-10v8h8a9 9 0 0 0-8-8Z"/></svg><span>预算管理</span></button>
+      <button type="button" data-page="goals"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M9-1a9 9 0 1 1-8-8M4 0a4 4 0 1 1-4-4M0 0l9-9m-4 0v4h4"/></svg><span>储蓄目标</span></button>
+      <button type="button" data-page="bills"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7-9H7V10L3 7 0 10-3 7-7 10ZM-3-4h6m-6 5h4"/></svg><span>周期账单</span><b id="due-count" hidden></b></button>
+      <button type="button" data-page="settings"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-2-10H2l1 3 2 1 3-.5 2 3L8-1v2l2 2.5-2 3L5 6 3 7l-1 3h-4l-1-3-2-1-3 .5-2-3L-8 1v-2l-2-2.5 2-3 3 .5 2-1ZM3 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><span>设置</span></button>
+    </nav>
+    <img class="astronaut" src="/static/art/astronaut.svg" alt="">
+    <button class="profile" data-open="settings"><img src="/static/art/avatar.svg" alt=""><span id="username">我</span>⌄</button>
+  </aside>
+  <button id="scrim" aria-label="收起菜单" hidden></button>
+  <div class="shell">
+    <header class="toolbar">
+      <button id="hamburger" aria-label="展开菜单" aria-controls="sidebar">☰</button>
+      <h1 id="page-title">财务总览</h1>
       <nav class="month-nav" aria-label="账本月份">
         <button type="button" id="previous-month" aria-label="上个月" class="back"></button>
         <button type="button" id="choose-month" popovertarget="month-picker" title="选择年月">
@@ -44,10 +55,145 @@
           <button type="button" id="this-month">回到本月</button>
         </div>
       </nav>
-      <button type="button" class="add" id="add-entry" aria-haspopup="dialog">记一笔</button>
-    </div>
-  </header>
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="search" type="search" placeholder="搜索本月交易或账户" aria-label="搜索本月交易或账户"><kbd>/</kbd>
+      </label>
+      <button id="notifications" aria-label="消息提醒"><svg viewBox="0 0 24 24"><path d="M2 17q3-2 3-8a7 7 0 0 1 14 0q0 6 3 8H2Zm8 4q2 3 4 0"/></svg></button>
+      <button type="button" class="primary" id="add-entry" aria-haspopup="dialog">记一笔</button>
+    </header>
+    <div class="feedback"><span id="ledger-status" role="status"></span><button type="button" id="reload-entries" hidden>重新加载</button></div>
+    <main id="month-report" aria-busy="true">
+      <section id="home" class="view dashboard"><div class="card empty">正在加载账本…</div></section>
+      <section id="transactions" class="view" hidden>
+        <section class="triple" id="totals">
+          <div class="card metric"><h2>本月收入</h2><strong id="monthly-income">—</strong><small></small></div>
+          <div class="card metric"><h2>本月支出</h2><strong id="monthly-expense">—</strong><small></small></div>
+          <div class="card metric"><h2>本月结余</h2><strong id="monthly-balance">—</strong><small></small></div>
+        </section>
+        <article class="card">
+          <div class="heading filters"><h2>交易明细</h2><span id="result-count"></span>
+            <select id="direction-filter" aria-label="收支类型"><option value="">全部收支</option><option value="expense">支出</option><option value="income">收入</option></select>
+            <select id="category-filter" aria-label="类别筛选"></select><select id="account-filter" aria-label="账户筛选"></select>
+            <button data-action-name="export" class="primary">导出流水</button>
+          </div>
+          <div class="scroll"><table>
+            <thead><tr><th>交易名称</th><th>类别</th><th>发生日期</th><th>账户</th><th class="right">金额（元）</th><th class="right">操作</th></tr></thead>
+            <tbody id="entry-list" aria-busy="true"></tbody>
+          </table></div>
+          <div class="pager" id="pager"></div>
+        </article>
+      </section>
+      <section id="accounts" class="view" hidden></section>
+      <section id="analytics" class="view" hidden>
+        <article class="card">
+          <div class="heading"><h2>收支趋势</h2><div id="period"></div></div>
+          <div id="history-chart" class="chart"></div>
+        </article>
+        <div class="split">
+          <section class="card analysis" aria-labelledby="category-heading">
+            <div class="heading"><h2 id="category-heading">分类支出</h2><span>单位：元</span></div>
+            <div class="category-content" hidden>
+              <div id="category-chart" aria-hidden="true"></div>
+              <ul id="category-legend" aria-label="各类别支出金额和占比"></ul>
+            </div>
+            <div class="empty-chart">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path d="M21 6a18 18 0 1 0 21 21H21ZM27 5v16h16A19 19 0 0 0 27 5Z"/>
+              </svg>
+              <p>正在加载图表…</p>
+              <small></small>
+            </div>
+          </section>
 
+          <article id="month-summary" class="card"></article>
+        </div>
+        <div class="split">
+          <section class="card analysis" aria-labelledby="daily-heading">
+            <div class="heading"><h2 id="daily-heading">每日支出</h2><span>单位：元</span></div>
+            <div id="daily-chart" role="img" aria-label="每日支出柱形图" hidden></div>
+            <div class="empty-chart">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <path d="M6 6v36h36M16 33V23m10 10V10m10 23V17"/>
+              </svg>
+              <p>正在加载图表…</p>
+              <small></small>
+            </div>
+          </section>
+
+          <section class="card small">
+            <div class="heading">
+              <h2>小额消费</h2>
+              <button type="button" id="adjust-limit" aria-haspopup="dialog" disabled>调整上限</button>
+            </div>
+            <dl>
+              <div><dt>小额笔数</dt><dd id="small-count">—</dd></div>
+              <div><dt>小额合计</dt><dd id="small-total">—</dd></div>
+            </dl>
+            <p id="small-note" hidden>单笔支出低于 <span id="small-limit">—</span> 元，已计入本月支出。</p>
+          </section>
+
+        </div>
+      </section>
+      <section id="budget" class="view" hidden>
+        <div id="budget-overview" class="split"></div>
+        <section class="card budget" aria-labelledby="budget-title">
+          <div class="heading">
+            <h2 id="budget-title">分类预算</h2><button data-action-name="new-category">＋ 添加分类</button>
+            <button type="button" id="adjust-budget" aria-haspopup="dialog" hidden>调整预算</button>
+          </div>
+          <div class="empty-budget">
+            <span id="budget-status">—</span>
+            <button type="button" id="set-budget" aria-haspopup="dialog" hidden>设置预算</button>
+          </div>
+          <div class="scroll" id="budget-progress" hidden>
+            <table aria-labelledby="budget-title">
+              <thead>
+                <tr>
+                  <th scope="col">预算项</th>
+                  <th scope="col">已用 / 额度（元）</th>
+                  <th scope="col">剩余（元）</th>
+                  <th scope="col">使用率</th>
+                </tr>
+              </thead>
+              <tbody id="budget-rows"></tbody>
+            </table>
+          </div>
+          <template id="budget-row">
+            <tr>
+              <th scope="row">
+                <div class="budget-item">
+                  <span class="budget-name"></span>
+                  <span class="budget-badge"></span>
+                </div>
+              </th>
+              <td class="budget-amounts"></td>
+              <td class="budget-remaining"></td>
+              <td>
+                <div class="budget-usage">
+                  <progress max="100"></progress>
+                  <span></span>
+                </div>
+              </td>
+            </tr>
+          </template>
+        </section>
+
+      </section>
+      <section id="goals" class="view" hidden></section>
+      <section id="bills" class="view" hidden></section>
+      <section id="settings" class="view" hidden></section>
+    </main>
+  </div>
+
+  <dialog id="action-dialog" aria-labelledby="action-title">
+    <form id="action-form">
+      <div class="heading"><h2 id="action-title"></h2><button type="button" class="close" aria-label="关闭">×</button></div>
+      <div id="action-fields"></div>
+      <p id="action-error" class="field-error" role="alert"></p>
+      <div class="entry-actions"><button type="button" class="cancel">取消</button><button type="submit" class="primary">保存</button></div>
+    </form>
+  </dialog>
   <dialog id="entry-dialog" aria-labelledby="entry-heading" aria-describedby="entry-status">
     <div class="heading">
       <h2 id="entry-heading">记一笔</h2>
@@ -58,6 +204,7 @@
         <div class="directions" role="radiogroup" aria-label="收支方向">
           <label><input type="radio" name="direction" value="expense" checked><span>支出</span></label>
           <label><input type="radio" name="direction" value="income"><span>收入</span></label>
+          <button type="button" data-action-name="transfer">转账</button>
         </div>
         <div class="entry-field">
           <label for="amount">金额（元）</label>
@@ -68,12 +215,6 @@
           </div>
           <p class="field-error" id="amount-error"></p>
         </div>
-        <div class="entry-field">
-          <label for="occurred-on">发生日期</label>
-          <input id="occurred-on" name="occurred_on" type="date" min="0001-01-01"
-                 required aria-describedby="date-error">
-          <p class="field-error" id="date-error"></p>
-        </div>
         <div class="entry-options">
           <div class="entry-field">
             <div class="option-heading">
@@ -81,6 +222,7 @@
               <button type="button" id="add-category" aria-haspopup="dialog"
                       aria-labelledby="add-category category-label">新增</button>
             </div>
+            <div id="category-tiles" role="group" aria-labelledby="category-label" aria-describedby="category-error"></div>
             <select id="category" name="category_id" required aria-describedby="category-error"></select>
             <p class="field-error" id="category-error"></p>
           </div>
@@ -93,6 +235,16 @@
             <select id="channel" name="channel_id" required aria-describedby="channel-error"></select>
             <p class="field-error" id="channel-error"></p>
           </div>
+          <div class="entry-field">
+            <label for="occurred-on">发生日期</label>
+            <input id="occurred-on" name="occurred_on" type="date" min="0001-01-01"
+                   required aria-describedby="date-error">
+            <p class="field-error" id="date-error"></p>
+          </div>
+        </div>
+        <div class="entry-field">
+          <label for="transaction-title">交易名称（选填）</label>
+          <input id="transaction-title" name="title" maxlength="80" placeholder="留空使用类别名">
         </div>
       </fieldset>
       <div class="entry-actions">
@@ -209,115 +361,5 @@
     <button type="button" data-action="delete" aria-haspopup="dialog">删除</button>
   </template>
 
-  <main class="container" id="month-report" aria-busy="true">
-    <section class="summary" aria-label="月度收支">
-      <div class="card metric">
-        <span class="symbol income" aria-hidden="true">↙</span>
-        <h2>本月收入</h2><strong id="monthly-income">—</strong>
-      </div>
-      <div class="card metric">
-        <span class="symbol expense" aria-hidden="true">↗</span>
-        <h2>本月支出</h2><strong id="monthly-expense">—</strong>
-      </div>
-      <div class="card metric balance">
-        <span class="symbol" aria-hidden="true">=</span>
-        <h2>本月结余</h2><strong id="monthly-balance">—</strong>
-      </div>
-    </section>
-
-    <section class="card analysis" aria-labelledby="daily-heading">
-      <div class="heading"><h2 id="daily-heading">每日支出</h2><span>单位：元</span></div>
-      <div id="daily-chart" role="img" aria-label="每日支出柱形图" hidden></div>
-      <div class="empty-chart">
-        <svg viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M6 6v36h36M16 33V23m10 10V10m10 23V17"/>
-        </svg>
-        <p>正在加载图表…</p>
-        <small></small>
-      </div>
-    </section>
-    <section class="card analysis" aria-labelledby="category-heading">
-      <div class="heading"><h2 id="category-heading">分类支出</h2><span>单位：元</span></div>
-      <div class="category-content" hidden>
-        <div id="category-chart" aria-hidden="true"></div>
-        <ul id="category-legend" aria-label="各类别支出金额和占比"></ul>
-      </div>
-      <div class="empty-chart">
-        <svg viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M21 6a18 18 0 1 0 21 21H21ZM27 5v16h16A19 19 0 0 0 27 5Z"/>
-        </svg>
-        <p>正在加载图表…</p>
-        <small></small>
-      </div>
-    </section>
-
-    <section class="card budget" aria-labelledby="budget-title">
-      <div class="heading">
-        <h2 id="budget-title">预算进度</h2>
-        <button type="button" id="adjust-budget" aria-haspopup="dialog" hidden>调整预算</button>
-      </div>
-      <div class="empty-budget">
-        <span id="budget-status">—</span>
-        <button type="button" id="set-budget" aria-haspopup="dialog" hidden>设置预算</button>
-      </div>
-      <div id="budget-progress" hidden>
-        <table aria-labelledby="budget-title">
-          <thead>
-            <tr>
-              <th scope="col">预算项</th>
-              <th scope="col">已用 / 额度（元）</th>
-              <th scope="col">剩余（元）</th>
-              <th scope="col">使用率</th>
-            </tr>
-          </thead>
-          <tbody id="budget-rows"></tbody>
-        </table>
-      </div>
-      <template id="budget-row">
-        <tr>
-          <th scope="row">
-            <div class="budget-item">
-              <span class="budget-name"></span>
-              <span class="budget-badge"></span>
-            </div>
-          </th>
-          <td class="budget-amounts"></td>
-          <td class="budget-remaining"></td>
-          <td>
-            <div class="budget-usage">
-              <progress max="100"></progress>
-              <span></span>
-            </div>
-          </td>
-        </tr>
-      </template>
-    </section>
-    <section class="card small">
-      <div class="heading">
-        <h2>小额消费</h2>
-        <button type="button" id="adjust-limit" aria-haspopup="dialog" disabled>调整上限</button>
-      </div>
-      <dl>
-        <div><dt>小额笔数</dt><dd id="small-count">—</dd></div>
-        <div><dt>小额合计</dt><dd id="small-total">—</dd></div>
-      </dl>
-      <p id="small-note" hidden>单笔支出低于 <span id="small-limit">—</span> 元，已计入本月支出。</p>
-    </section>
-
-    <section class="card entries">
-      <div class="heading"><h2 id="entries-heading">收支明细</h2><span>单位：元</span></div>
-      <table aria-labelledby="entries-heading">
-        <thead>
-          <tr>
-            <th>发生日期</th><th>方向</th><th>类别</th>
-            <th>收付款方式</th><th>金额</th><th>操作</th>
-          </tr>
-        </thead>
-        <tbody id="entry-list" aria-busy="true">
-          <tr><td colspan="6">正在加载明细…</td></tr>
-        </tbody>
-      </table>
-    </section>
-  </main>
 </body>
 </html>

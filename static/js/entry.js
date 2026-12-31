@@ -1,5 +1,7 @@
-import { bindEntryActions, loadEntries } from "./details.js";
+import { bindEntryActions, loadEntries, preferences } from "./details.js";
 import { amountError, amountYuan } from "./money.js";
+
+import { icon } from "./icons.js";
 
 const dialog = document.querySelector("#entry-dialog");
 const form = document.querySelector("#entry-form");
@@ -18,6 +20,7 @@ const status = form.querySelector("#entry-status");
 let options;
 let request;
 let editingEntry = null;
+let changedOptions = false;
 
 function showStatus(message, state = "") {
   status.textContent = message;
@@ -40,13 +43,34 @@ function fillOptions(select, items) {
   }
 }
 
+const tiles = document.querySelector("#category-tiles");
+function showTiles() {
+  tiles.replaceChildren();
+  for (const item of category.options) {
+    if (!item.value) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.innerHTML = icon(item.text);
+    button.append(item.text);
+    button.setAttribute("aria-pressed", String(item.selected));
+    button.onclick = () => {
+      category.value = item.value;
+      category.dispatchEvent(new Event("input",{bubbles:true}));
+      tiles.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+    };
+    tiles.append(button);
+  }
+}
+category.addEventListener("input", showTiles);
+
 function updateDirection() {
   const direction = form.elements.direction.value;
   const income = direction === "income";
   categoryLabel.textContent = income ? "收入类别" : "消费类别";
-  channelLabel.textContent = income ? "收款方式" : "支付方式";
+  channelLabel.textContent = income ? "收款账户" : "付款账户";
   // 两个方向的“其他”编号不同。只重建类别，保留已选的共用渠道。
   fillOptions(category, options ? options.categories[direction] : []);
+  showTiles();
   for (const field of [category, channel]) {
     if (field.hasAttribute("aria-invalid")) {
       setError(field, optionError(field));
@@ -77,7 +101,9 @@ async function loadOptions() {
       channel.value = editingEntry.channel_id;
     } else {
       date.value = options.today;
+      channel.value = preferences()?.channel_id || "";
     }
+    showTiles();
     fields.disabled = saveEntry.disabled = false;
     showStatus("");
     amount.focus();
@@ -158,12 +184,14 @@ optionForm.addEventListener("submit", async (event) => {
     }
 
     const item = result.data;
+    changedOptions = true;
     const items = isCategory ? options.categories[direction] : options.channels;
     items.push(item);
     optionTarget.add(new Option(item.name, item.id, false, true));
     setError(optionTarget, "");
     optionDialog.close();
-    optionTarget.focus();
+    showTiles();
+    (isCategory ? tiles.querySelector('[aria-pressed="true"]') : channel)?.focus();
     showStatus("已新增并选中" + optionTarget.labels[0].textContent, "success");
   } catch {
     setError(optionName, "无法确认保存结果，请重新打开记账表单核对");
@@ -180,7 +208,9 @@ function openEntry(entry = null) {
   const heading = document.querySelector("#entry-heading");
   heading.textContent = "记一笔";
   form.querySelector(".directions").hidden = Boolean(entry);
+  form.elements.direction.value = preferences()?.direction || "expense";
   if (entry) {
+    form.elements.title.value = entry.title || "";
     heading.textContent = entry.direction === "income" ? "编辑收入" : "编辑支出";
     form.elements.direction.value = entry.direction;
     amount.value = amountYuan(entry.amount_cents);
@@ -204,6 +234,10 @@ dialog.addEventListener("cancel", (event) => {
 });
 dialog.addEventListener("close", () => {
   if (!dialog.open) request.abort();
+  if (changedOptions) {
+    changedOptions = false;
+    loadEntries();
+  }
 });
 retry.addEventListener("click", loadOptions);
 
@@ -211,7 +245,7 @@ form.addEventListener("input", (event) => {
   showStatus("");
   if (event.target.name === "direction") {
     updateDirection();
-  } else {
+  } else if (event.target.hasAttribute("aria-describedby")) {
     setError(event.target, "");
   }
 });
@@ -231,12 +265,13 @@ form.addEventListener("submit", async (event) => {
   const firstError = form.querySelector('[aria-invalid="true"]');
   if (firstError) {
     showStatus("请修正标出的字段", "failure");
-    firstError.focus();
+    (firstError===category ? tiles.firstChild : firstError)?.focus();
     return;
   }
   const body = {
     direction: editingEntry?.direction ?? form.elements.direction.value,
     occurred_on: date.value,
+    title: form.elements.title.value,
     amount_yuan: amount.value,
     category_id: Number(category.value),
     channel_id: Number(channel.value)
@@ -278,6 +313,7 @@ form.addEventListener("submit", async (event) => {
   }
 
   // 补录和跨月更正都保留当前所选月份，刷新失败只重试查询。
+  changedOptions = false;
   dialog.close();
   const months = result.data.affected_months;
   if (editingEntry) {

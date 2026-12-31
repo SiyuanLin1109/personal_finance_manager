@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="64 18 252 173" fill="#1c1c24">
+  <defs><path id="star" d="M0-12Q1-1 11 0 1 1 0 12-1 1-11 0-1-1 0-12Z"/></defs>
+<g transform="translate(190 103)">
+    <path d="M-85 24Q-117-14-60-18T70 9Q115 25 92-8" fill="none" stroke="#1c1d23" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+    <g transform="translate(79 -34) scale(.9)">
+    <use xlink:href="#star" fill="#1c1d23"/>
+    </g>
+    <g transform="translate(-84 8) scale(1.2)">
+    <use xlink:href="#star" fill="#1c1d23"/>
+    </g>
+    <g transform="translate(-6 1) rotate(-9)">
+    <path d="M0-52Q21-36 49-33Q52 32 0 56-52 32-49-33Q-21-36 0-52Z" fill="#b39bfb" stroke="#1c1d23" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M0-40Q21-26 38-25Q39 22 0 44-39 22-38-25Q-21-26 0-40Z" fill="#fff8f0" stroke="#1c1d23" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M-17 0l12 12 23-25" fill="none" stroke="#1c1d23" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M-17 0l12 12 23-25" fill="none" stroke="#d6fb66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g transform="translate(44 28) rotate(15)">
+    <circle cx="4" cy="2" r="22" fill="#1c1d23" stroke="none" stroke-width="1"/>
+    <circle cx="0" cy="0" r="22" fill="#d6fb66" stroke="#1c1d23" stroke-width="2.6"/>
+    <circle cx="0" cy="0" r="17" fill="none" stroke="#1c1d23" stroke-width="1.4"/>
+    <path d="M-7-8 0 0 7-8M0 0v9m-6-9H6M-6 5H6" fill="none" stroke="#1c1d23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    </g>
+</svg>

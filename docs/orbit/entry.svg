@@ -1,0 +1,498 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1480" height="1000" viewBox="0 0 1480 1000" role="img" aria-labelledby="title desc" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#1c1c24">
+  <title id="title">星球账本 · 记一笔</title>
+  <desc id="desc">静态示例，数据均为虚构。财务总览上的记账弹窗，示例为一笔尚未保存的餐饮支出。</desc>
+  <defs>
+    <linearGradient id="area" x2="0" y2="1">
+      <stop stop-color="#8762ff" stop-opacity=".30"/>
+      <stop offset="1" stop-color="#8762ff" stop-opacity=".01"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#a78aff"/><stop offset=".58" stop-color="#c2aeff"/><stop offset="1" stop-color="#d6c7ff"/>
+    </linearGradient>
+    <linearGradient id="chip" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#b3a2d6"/><stop offset=".5" stop-color="#f6efff"/><stop offset="1" stop-color="#cdbfe9"/>
+    </linearGradient>
+    <path id="star" d="M0-12Q1-1 11 0 1 1 0 12-1 1-11 0-1-1 0-12Z"/>
+    <g id="next" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+      <path d="m-3-5 5 5-5 5"/>
+    </g>
+    <g id="link" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+      <path d="M-6 0H6M1-5l5 5-5 5"/>
+    </g>
+    <g id="avatar">
+      <circle r="21" fill="#c5b3ff"/>
+      <path d="M-15 14q4-8 15-8t15 8a21 21 0 0 1-30 0" fill="#d8fc62"/>
+      <path d="M-9-6q-3 16 9 16T9-6Z" fill="#f6c8a4"/>
+      <path d="M-9 1q-5-2-3-10 0-5 5-5 7-6 10-2 9-2 9 8 3 4-3 9L7-6Q4-3-4-6l-3-2Z" fill="#25232b"/>
+      <path d="M-4-1v1M4-1v1M-2 4q2 2 4 0" fill="none" stroke="#25232b" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="1480" height="1000" fill="#f5f5f8"/>
+
+  <g id="sidebar">
+    <rect width="224" height="1000" fill="#1c1d23"/>
+    <g transform="translate(49 54) rotate(-26)" fill="#d6fb66">
+      <circle r="16.5"/>
+      <ellipse rx="24" ry="6.7" fill="none" stroke="#1c1d23" stroke-width="6"/>
+      <ellipse rx="24" ry="6.7" fill="none" stroke="#d6fb66" stroke-width="2.6"/>
+      <path d="M-15-4a15.5 15.5 0 0 1 30 0v4h-30Z"/>
+    </g>
+    <use xlink:href="#star" transform="translate(65 35) scale(.58)" fill="#d6fb66"/>
+    <text x="83" y="62" font-size="23" font-weight="bold" letter-spacing="1.5" fill="white">星球账本</text>
+    <text x="34" y="128" fill="#a1a1ad" font-size="13" letter-spacing="2">工作台</text>
+    <rect x="18" y="146" width="188" height="48" rx="13" fill="#d6fb66"/>
+    <path d="M32 382h160" stroke="#38393f"/>
+    <text x="34" y="424" fill="#a1a1ad" font-size="13" letter-spacing="2">财务规划</text>
+    <g transform="translate(46 170)" fill="#1c1d23">
+      <path d="M-9-8h7v7h-7zM2-8h7v7H2zM-9 3h7v6h-7zm11 0h7v6H2z" stroke="#1c1d23" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="29" y="6" font-size="16" font-weight="bold">财务总览</text>
+    </g>
+    <g transform="translate(46 226)" fill="#d4d4de">
+      <path d="M-9-5H8L4-9M9 5H-8l4 4" stroke="#c7c7d1" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="29" y="6" font-size="16">交易流水</text>
+    </g>
+    <g transform="translate(46 282)" fill="#d4d4de">
+      <path d="M8-4v-4q0-2-3-1L-7-6q-2 .5-2 3v9q0 3 3 3H8q2 0 2-2V-2q0-2-2-2H-8m18 4H5a2.5 2.5 0 0 0 0 5h5M6 2.5h.3" stroke="#c7c7d1" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="29" y="6" font-size="16">我的账户</text>
+    </g>
+    <g transform="translate(46 338)" fill="#d4d4de">
+      <path d="M-8 8V1M-1 8V-8M6 8V-3" stroke="#c7c7d1" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="29" y="6" font-size="16">收支分析</text>
+    </g>
+    <g transform="translate(46 466)" fill="#d4d4de">
+      <path d="M-2-9a9 9 0 1 0 11 11H-2ZM2-10v8h8a9 9 0 0 0-8-8Z" stroke="#c7c7d1" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="29" y="6" font-size="16">预算管理</text>
+    </g>
+    <g transform="translate(46 522)" fill="#d4d4de">
+      <path d="M9-1a9 9 0 1 1-8-8M4 0a4 4 0 1 1-4-4M0 0l9-9m-4 0v4h4" stroke="#c7c7d1" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="29" y="6" font-size="16">储蓄目标</text>
+    </g>
+    <g transform="translate(46 578)" fill="#d4d4de">
+      <path d="M-7-9H7V10L3 7 0 10-3 7-7 10ZM-3-4h6m-6 5h4" stroke="#c7c7d1" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="29" y="6" font-size="16">周期账单</text>
+    </g>
+    <g transform="translate(46 874)" fill="#d4d4de">
+      <path d="M-2-10H2l1 3 2 1 3-.5 2 3L8-1v2l2 2.5-2 3L5 6 3 7l-1 3h-4l-1-3-2-1-3 .5-2-3L-8 1v-2l-2-2.5 2-3 3 .5 2-1ZM3 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z" stroke="#c7c7d1" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <text x="29" y="6" font-size="16">设置</text>
+    </g>
+    <rect x="166" y="567" width="23" height="22" rx="7" fill="#464151"/>
+    <text x="177.5" y="583" font-size="14" text-anchor="middle" font-weight="bold" fill="#d9caff" font-family="Arial, sans-serif">2</text>
+    <path d="M28 917h168" stroke="#38393f"/>
+    <use xlink:href="#avatar" x="48" y="957"/>
+    <text x="82" y="963" font-size="16" font-weight="bold" fill="#fff">小林</text>
+    <path d="m172 955 5 5 5-5" fill="none" stroke="#ceced7" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+
+    <g id="space-walk" transform="translate(113 734)" aria-hidden="true">
+      <path d="M-102 66C-52 86 72 44 98-3S-10-36-62-9C-144 35-56 76 12 20" fill="none" stroke="#727180" stroke-width="1.3" stroke-dasharray="4 5"/>
+      <g fill="#d0bcff">
+        <use xlink:href="#star" transform="translate(-69 -36) scale(.7)"/>
+        <use xlink:href="#star" transform="translate(47 54) scale(.55)"/>
+        <circle cx="66" cy="19" r="2.6"/>
+        <circle cx="-15" cy="-83" r="1.8"/>
+        <circle cx="-76" cy="0" r="1.6"/>
+        <circle cx="92" cy="-51" r="1.6"/>
+        <circle cx="-48" cy="79" r="1.7"/>
+      </g>
+      <g fill="#d6fb66">
+        <use xlink:href="#star" transform="translate(18 -69) scale(.6)"/>
+        <use xlink:href="#star" transform="translate(-80 49) scale(.43)"/>
+        <circle cx="-90" cy="-71" r="2"/>
+        <circle cx="75" cy="76" r="1.7"/>
+      </g>
+      <g transform="rotate(22)" stroke="#191a22" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5">
+        <path d="M-13 6C-40 68-96 71-83 38Q-78 25-55 29" fill="none" stroke="#b39af6" stroke-width="3.5"/>
+        <rect x="-36" y="-6" width="31" height="51" rx="10" fill="#baa6ff"/>
+        <path d="M-18 29q-9 19-22 19c-12 0-16 13-4 17Q-17 71-1 42L8 59q4 5 13 5h12q10-2 7-11-2-5-11-5h-6l-7-22" fill="#f7f5f1"/>
+        <path d="M-38 48q-11-7-15 1t4 17l10 1zM29 48l-1 16q16 3 16-7 0-11-15-9Z" fill="#b9a3ff"/>
+        <path d="m-32 47 3 16M22 49l-1 14" fill="none"/>
+        <path d="M-19-4q-11-1-20 13l-12 2-1 15q21 4 33-10M15-5q12-6 17-22l14 4Q44 2 18 14" fill="#fffdf8"/>
+        <path d="M-48 9q-3-9-7-6l-1 5q-12-2-9 9t17 9Zm79-33q-8-6-3-11l5 2q3-16 13-9 9 5-1 22Z" fill="#d6fb66"/>
+        <rect x="-22" y="-8" width="44" height="48" rx="13" fill="#fffcf7"/>
+        <path d="M-21 25q17 5 42 0v7q-21 6-42 0Z" fill="#b8a1ff"/>
+        <rect x="-9" y="7" width="19" height="12" rx="3" fill="#c7b6ff" stroke-width="1.7"/>
+        <path d="M-5 13h3m6 0h1" stroke-width="2.6"/>
+        <circle cx="-1" cy="-26" r="31" fill="#fffdf6"/>
+        <rect x="-34" y="-34" width="8" height="19" rx="4" fill="#bca8fc"/>
+        <rect x="-19" y="-44" width="47" height="35" rx="17.5" fill="#262631"/>
+        <path d="M-10-35q4-5 11-5" fill="none" stroke="#ffffff" stroke-width="3"/>
+        <path d="M2-29v5m12-5v5" stroke="#d6fb66" stroke-width="3.5"/>
+        <path d="M-21-49l-5-10" stroke="#fdfbf7"/>
+        <circle cx="-27" cy="-61" r="4" fill="#d6fb66" stroke="none"/>
+      </g>
+      <g transform="translate(65 -38) rotate(24)" stroke="#1c1d23">
+        <circle cx="3" cy="2" r="21" fill="#9eba49" stroke-width="2"/>
+        <circle r="21" fill="#d6fb66" stroke-width="2"/>
+        <circle r="16.5" stroke-width="1.3" fill="none"/>
+        <path d="m-7-8 7 8 7-8M0 0v9m-6-9H6M-6 5H6" stroke-width="2.7" stroke-linecap="round" fill="none"/>
+      </g>
+    </g>
+  </g>
+
+  <g id="topbar">
+    <text x="260" y="67" font-size="29" font-weight="bold">财务总览</text>
+    <path d="M400 42v26" stroke="#d4d5dc"/>
+    <text x="423" y="61" font-size="15" fill="#646574">2026 年 12 月 29 日　星期二</text>
+    <rect x="952" y="32" width="276" height="46" rx="14" fill="#fff" stroke="#e5e5ec"/>
+    <g fill="none" stroke="#767684" stroke-width="1.9" stroke-linecap="round">
+      <circle cx="978" cy="54" r="7"/>
+      <path d="m983 59 5 5"/>
+    </g>
+    <text x="1002" y="61" fill="#7c7c8b">搜索交易或账户</text>
+    <rect x="1187" y="42" width="25" height="26" rx="6" fill="#f6f6fa" stroke="#e6e6ed"/>
+    <text x="1199" y="61" font-size="17" fill="#686978" text-anchor="middle" font-family="Arial, sans-serif">/</text>
+    <rect x="1242" y="32" width="46" height="46" rx="14" fill="#fff" stroke="#e5e5ec"/>
+    <path d="M1255 60q3-2 3-8a7 7 0 0 1 14 0q0 6 3 8h-20Zm8 4q2 3 4 0" fill="none" stroke="#252631" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="1272" cy="47" r="4.6" fill="#845afa" stroke="#fff" stroke-width="1.5"/>
+    <rect x="1304" y="32" width="140" height="46" rx="14" fill="#1c1d23"/>
+    <path d="M1330 55h16m-8-8v16" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="1360" y="61" font-size="16" font-weight="bold" fill="#fff">记一笔</text>
+  </g>
+
+  <g id="net-worth">
+    <rect x="260" y="110" width="762" height="412" rx="24" fill="#fff" stroke="#e8e8ee"/>
+    <text x="292" y="157" font-size="19" font-weight="bold">净资产</text>
+    <g transform="translate(375 150)" stroke="#777884" fill="none" stroke-width="1.6">
+      <path d="M-10 0Q0-14 10 0 0 14-10 0Z"/>
+      <circle r="3.1"/>
+    </g>
+    <text x="291" y="216" font-size="47" font-family="Arial, sans-serif" font-weight="bold" letter-spacing="-1.3"><tspan font-size="33">¥&#160;</tspan>86,420.50</text>
+    <rect x="554" y="188" width="83" height="30" rx="10" fill="#e7f9dc"/>
+    <path d="m567 207 9-9m-7 0h7v7" fill="none" stroke="#367349" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/>
+    <text x="585" y="209" font-family="Arial, sans-serif" font-weight="bold" fill="#286343" font-size="16">8.4%</text>
+    <text x="647" y="209" font-size="14" fill="#747583">较上月</text>
+    <rect x="742" y="139" width="250" height="42" rx="13" fill="#f3f3f7"/>
+    <rect x="808" y="143" width="59" height="34" rx="10" fill="#fff" stroke="#e3e3ec"/>
+    <g font-size="14" fill="#686978" text-anchor="middle">
+      <text x="776" y="165">近一月</text>
+      <text x="837" y="165" font-weight="bold" fill="#222330">半年</text>
+      <text x="897" y="165">一年</text>
+      <text x="958" y="165">全部</text>
+    </g>
+    <g font-size="14" fill="#737482">
+      <path d="M350 274H991" stroke="#dfdfe7" stroke-dasharray="4 5"/>
+      <text x="327" y="279" text-anchor="end">9 万</text>
+      <path d="M350 338H991" stroke="#dfdfe7" stroke-dasharray="4 5"/>
+      <text x="327" y="343" text-anchor="end">8 万</text>
+      <path d="M350 402H991" stroke="#dfdfe7" stroke-dasharray="4 5"/>
+      <text x="327" y="407" text-anchor="end">7 万</text>
+      <path d="M350 466H991" stroke="#dfdfe7" stroke-dasharray="4 5"/>
+      <text x="327" y="471" text-anchor="end">6 万</text>
+      <text x="401" y="495" text-anchor="middle">7 月</text>
+      <text x="508" y="495" text-anchor="middle">8 月</text>
+      <text x="615" y="495" text-anchor="middle">9 月</text>
+      <text x="722" y="495" text-anchor="middle">10 月</text>
+      <text x="829" y="495" text-anchor="middle">11 月</text>
+      <text x="936" y="495" text-anchor="middle">12 月</text>
+    </g>
+    <path d="M350 433 C368 432 373 411 386 413 S408 440 423 431 S440 397 459 400 S475 411 489 402 S505 366 521 362 S542 378 553 373 S566 349 583 350 S601 372 613 372 S630 359 642 367 S659 397 675 392 S697 357 710 358 S721 372 735 367 S750 328 769 332 S784 347 794 341 S804 322 816 322 S836 341 848 334 S862 319 870 323 S881 340 889 340 S904 310 919 310 S940 325 952 320 S970 290 991 297 V466H350Z" fill="url(#area)"/>
+    <path d="M350 433 C368 432 373 411 386 413 S408 440 423 431 S440 397 459 400 S475 411 489 402 S505 366 521 362 S542 378 553 373 S566 349 583 350 S601 372 613 372 S630 359 642 367 S659 397 675 392 S697 357 710 358 S721 372 735 367 S750 328 769 332 S784 347 794 341 S804 322 816 322 S836 341 848 334 S862 319 870 323 S881 340 889 340 S904 310 919 310 S940 325 952 320 S970 290 991 297" fill="none" stroke="#7954ef" stroke-width="3.8" stroke-linecap="round"/>
+    <path d="M816 310V466" stroke="#8868ef" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <circle cx="816" cy="322" r="13" fill="#815aff" opacity=".2"/>
+    <circle cx="816" cy="322" r="7.2" fill="#7a53ed" stroke="#fff" stroke-width="3"/>
+    <g id="tooltip">
+      <rect x="739" y="232" width="154" height="68" rx="14" fill="#22222c"/>
+      <path d="m808 299 8 9 8-9" fill="#22222c"/>
+      <text x="816" y="257" text-anchor="middle" fill="#d6d5e1" font-size="13">11 月 12 日</text>
+      <text x="816" y="284" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="white">¥ 82,500.00</text>
+    </g>
+    <circle cx="991" cy="297" r="5.5" fill="#7954ef" stroke="#fff" stroke-width="2.5"/>
+  </g>
+
+  <g id="accounts">
+    <rect x="1046" y="110" width="398" height="412" rx="24" fill="#fff" stroke="#e8e8ee"/>
+    <text x="1074" y="158" font-size="20" font-weight="bold">我的账户</text>
+    <text x="1331" y="156" font-size="14" fill="#626372">查看全部</text>
+    <use xlink:href="#link" x="1406" y="151" stroke="#626372"/>
+    <g id="card-stack">
+      <rect x="1104" y="254" width="282" height="174" rx="20" fill="#23232b"/>
+      <rect x="1089" y="223" width="312" height="191" rx="20" fill="#d5f86d"/>
+      <rect x="1074" y="188" width="342" height="212" rx="20" fill="url(#violet)"/>
+      <g fill="none" stroke="#7454c0" stroke-width="1.2" opacity=".55">
+        <path d="M1174 400C1400 352 1205 209 1416 211"/>
+        <path d="M1180 400C1397 350 1212 214 1416 217"/>
+        <path d="M1186 400C1394 348 1219 219 1416 223"/>
+        <path d="M1192 400C1391 346 1226 224 1416 229"/>
+        <path d="M1198 400C1388 344 1233 229 1416 235"/>
+        <path d="M1204 400C1385 342 1240 234 1416 241"/>
+        <path d="M1210 400C1382 340 1247 239 1416 247"/>
+        <path d="M1216 400C1379 338 1254 244 1416 253"/>
+        <path d="M1222 400C1376 336 1261 249 1416 259"/>
+        <path d="M1228 400C1373 334 1268 254 1416 265"/>
+        <path d="M1234 400C1370 332 1275 259 1416 271"/>
+        <path d="M1240 400C1367 330 1282 264 1416 277"/>
+        <path d="M1246 400C1364 328 1289 269 1416 283"/>
+        <path d="M1252 400C1361 326 1296 274 1416 289"/>
+        <path d="M1258 400C1358 324 1303 279 1416 295"/>
+        <path d="M1264 400C1355 322 1310 284 1416 301"/>
+        <path d="M1270 400C1352 320 1317 289 1416 307"/>
+        <path d="M1276 400C1349 318 1324 294 1416 313"/>
+        <path d="M1282 400C1346 316 1331 299 1416 319"/>
+        <path d="M1288 400C1343 314 1338 304 1416 325"/>
+        <path d="M1294 400C1340 312 1345 309 1416 331"/>
+        <path d="M1300 400C1337 310 1352 314 1416 337"/>
+        <path d="M1306 400C1334 308 1359 319 1416 343"/>
+        <path d="M1312 400C1331 306 1366 324 1416 349"/>
+        <path d="M1318 400C1328 304 1373 329 1416 355"/>
+        <path d="M1324 400C1325 302 1380 334 1416 361"/>
+        <path d="M1330 400C1322 300 1387 339 1416 367"/>
+        <path d="M1336 400C1319 298 1394 344 1416 373"/>
+        <path d="M1342 400C1316 296 1401 349 1416 379"/>
+      </g>
+      <use xlink:href="#star" transform="translate(1332 270) scale(1.65)" fill="#f2ecff"/>
+      <use xlink:href="#star" transform="translate(1361 294) scale(.8)" fill="#f2ecff"/>
+      <use xlink:href="#star" transform="translate(1308 245) scale(.55)" fill="#f2ecff"/>
+      <text x="1100" y="231" font-size="17" font-weight="bold" fill="#282038">日常消费卡</text>
+      <path d="M1208 217v15" stroke="#756098"/>
+      <text x="1221" y="230" font-size="14" fill="#423454">借记卡</text>
+      <path d="M1369 221q3 4 0 8m5-11q5 7 0 14m5-17q7 10 0 20m5-23q9 13 0 26" fill="none" stroke="#342a47" stroke-width="2.1" stroke-linecap="round"/>
+      <text x="1100" y="275" font-size="14" fill="#41334f">可用余额</text>
+      <text x="1099" y="314" font-family="Arial, sans-serif" font-size="31" font-weight="bold" fill="#211b30">¥ 26,840.50</text>
+      <g transform="translate(1100 348)" stroke="#807094" stroke-width=".9">
+        <rect width="38" height="29" rx="6" fill="url(#chip)"/>
+        <path d="M0 10h11l6-5h5l5 5h11M0 19h11l6 5h5l5-5h11M11 10v9m16-9v9M19 0v5m0 19v5" fill="none"/>
+      </g>
+      <g fill="#30243f">
+        <circle cx="1160" cy="364" r="2.2"/><circle cx="1167" cy="364" r="2.2"/><circle cx="1174" cy="364" r="2.2"/><circle cx="1181" cy="364" r="2.2"/>
+        <circle cx="1199" cy="364" r="2.2"/><circle cx="1206" cy="364" r="2.2"/><circle cx="1213" cy="364" r="2.2"/><circle cx="1220" cy="364" r="2.2"/>
+        <circle cx="1238" cy="364" r="2.2"/><circle cx="1245" cy="364" r="2.2"/><circle cx="1252" cy="364" r="2.2"/><circle cx="1259" cy="364" r="2.2"/>
+        <text x="1277" y="370" font-family="Arial, sans-serif" font-size="17" letter-spacing="2" font-weight="bold">0826</text>
+      </g>
+      <g transform="translate(1369 362) rotate(-26)">
+        <circle r="14.5" fill="#2d2247"/>
+        <ellipse rx="22" ry="6" stroke="#dfd2ff" stroke-width="2.6" fill="none"/>
+        <path d="M-14-3A14.3 14.3 0 0 1 14-3Z" fill="#2d2247"/>
+      </g>
+    </g>
+    <g stroke="#e2e2ec" fill="#fff">
+      <circle cx="1093" cy="474" r="18"/>
+      <circle cx="1397" cy="474" r="18"/>
+    </g>
+    <use xlink:href="#next" transform="translate(1093 474) rotate(180)" stroke="#30303a"/>
+    <use xlink:href="#next" transform="translate(1397 474)" stroke="#30303a"/>
+    <rect x="1221" y="470" width="21" height="8" rx="4" fill="#272731"/>
+    <circle cx="1253" cy="474" r="4" fill="#d9d9e2"/>
+    <circle cx="1268" cy="474" r="4" fill="#d9d9e2"/>
+  </g>
+
+  <g id="recent-transactions">
+    <rect x="260" y="546" width="762" height="416" rx="24" fill="#fff" stroke="#e8e8ee"/>
+    <text x="292" y="594" font-size="20" font-weight="bold">最近交易</text>
+    <text x="907" y="592" font-size="14" fill="#626372">查看全部</text>
+    <use xlink:href="#link" x="982" y="587" stroke="#626372"/>
+    <g fill="#71727f" font-size="14">
+      <text x="292" y="642">交易名称</text>
+      <text x="500" y="642">类别</text>
+      <text x="610" y="642">时间</text>
+      <text x="755" y="642">账户</text>
+      <text x="992" y="642" text-anchor="end">金额（元）</text>
+    </g>
+    <path d="M292 655h699m-699 60h699m-699 60h699m-699 60h699m-699 60h699" stroke="#edecf2"/>
+    <g transform="translate(0 685)">
+      <circle cx="311" r="19" fill="#ffead5"/>
+      <g transform="translate(311 0) scale(.9)" fill="none" stroke="#292833" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M-9-4H6v5a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7Zm15 1q9-1 4 5Q9 4 6 4M-9 10H9M-5-11q-2 1 0 4m5-4q-2 1 0 4"/></g>
+      <text x="344" y="5.5" font-weight="bold">街角咖啡</text>
+      <g fill="#595969" font-size="14">
+        <text x="500" y="5.5">餐饮</text>
+        <text x="610" y="5.5">今天  10:26</text>
+        <text x="755" y="5.5">日常消费卡</text>
+      </g>
+      <text x="992" y="6" font-size="17" font-weight="bold" font-family="Arial, sans-serif" text-anchor="end">− 28.00</text>
+    </g>
+    <g transform="translate(0 745)">
+      <circle cx="311" r="19" fill="#e4edff"/>
+      <g transform="translate(311 0) scale(.9)" fill="none" stroke="#292833" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="-8" y="-10" width="16" height="17" rx="4"/><path d="M-8 0H8M-4 4h1m6 0h1m-8 3-3 4M4 7l3 4M-2-6h4"/></g>
+      <text x="344" y="5.5" font-weight="bold">地铁乘车</text>
+      <g fill="#595969" font-size="14">
+        <text x="500" y="5.5">交通</text>
+        <text x="610" y="5.5">今天  08:42</text>
+        <text x="755" y="5.5">电子钱包</text>
+      </g>
+      <text x="992" y="6" font-size="17" font-weight="bold" font-family="Arial, sans-serif" text-anchor="end">− 4.00</text>
+    </g>
+    <g transform="translate(0 805)">
+      <circle cx="311" r="19" fill="#eaf7c7"/>
+      <g transform="translate(311 0) scale(.9)" fill="none" stroke="#292833" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="-10" y="-6" width="20" height="15" rx="3"/><path d="M-4-6v-4h8v4M-10-1Q0 5 10-1M0 0v4"/></g>
+      <text x="344" y="5.5" font-weight="bold">项目稿费</text>
+      <g fill="#595969" font-size="14">
+        <text x="500" y="5.5">兼职</text>
+        <text x="610" y="5.5">昨天  20:10</text>
+        <text x="755" y="5.5">储蓄卡</text>
+      </g>
+      <text x="992" y="6" font-size="17" font-weight="bold" font-family="Arial, sans-serif" text-anchor="end" fill="#188253">+ 3,600.00</text>
+    </g>
+    <g transform="translate(0 865)">
+      <circle cx="311" r="19" fill="#eee7ff"/>
+      <g transform="translate(311 0) scale(.9)" fill="none" stroke="#292833" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M-8-5H8l2 15h-20ZM-4-3v-3a4 4 0 0 1 8 0v3M-3 2q3 5 6 0"/></g>
+      <text x="344" y="5.5" font-weight="bold">生活超市</text>
+      <g fill="#595969" font-size="14">
+        <text x="500" y="5.5">日用</text>
+        <text x="610" y="5.5">昨天  18:35</text>
+        <text x="755" y="5.5">日常消费卡</text>
+      </g>
+      <text x="992" y="6" font-size="17" font-weight="bold" font-family="Arial, sans-serif" text-anchor="end">− 136.80</text>
+    </g>
+    <g transform="translate(0 925)">
+      <circle cx="311" r="19" fill="#ffe3ec"/>
+      <g transform="translate(311 0) scale(.9)" fill="none" stroke="#292833" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M-10-2h20Q9 8 0 8T-10-2ZM-5 10H5M-5-6q-2-2 0-5m5 5q-2-2 0-5m5 5q-2-2 0-5"/></g>
+      <text x="344" y="5.5" font-weight="bold">深夜食堂</text>
+      <g fill="#595969" font-size="14">
+        <text x="500" y="5.5">餐饮</text>
+        <text x="610" y="5.5">12 月 27 日</text>
+        <text x="755" y="5.5">电子钱包</text>
+      </g>
+      <text x="992" y="6" font-size="17" font-weight="bold" font-family="Arial, sans-serif" text-anchor="end">− 65.00</text>
+    </g>
+  </g>
+
+  <g id="goal">
+    <rect x="1046" y="546" width="398" height="193" rx="24" fill="#dbfa7b"/>
+    <text x="1074" y="588" font-size="19" font-weight="bold">旅行基金</text>
+    <text x="1074" y="636" font-size="31" font-weight="bold" font-family="Arial, sans-serif">¥ 12,800</text>
+    <text x="1074" y="667" font-size="14" fill="#495129">储蓄目标  ¥ 20,000</text>
+    <rect x="1074" y="699" width="290" height="10" rx="5" fill="#bdd766"/>
+    <rect x="1074" y="699" width="185.6" height="10" rx="5" fill="#24242c"/>
+    <text x="1416" y="710" text-anchor="end" font-weight="bold" font-size="16" font-family="Arial, sans-serif">64%</text>
+    <g id="travel" transform="translate(1340 632)">
+      <path d="M-83-2C-105-40-76-47-62-32S-82-5-78-33Q-73-69-17-46" stroke="#393c32" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round" fill="none"/>
+      <use xlink:href="#star" transform="translate(70 0) scale(.85)"/>
+      <use xlink:href="#star" transform="translate(-75 26) scale(.65)"/>
+      <g transform="translate(0 8) rotate(-12)" stroke="#1f1f27" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="-17" y="-48" width="34" height="23" rx="5" fill="none"/>
+        <rect x="-18" y="-51" width="36" height="7" rx="3" fill="#24242c"/>
+        <rect x="-36" y="22" width="12" height="14" rx="5" fill="#24242c"/>
+        <rect x="26" y="22" width="12" height="14" rx="5" fill="#24242c"/>
+        <rect x="-45" y="-33" width="96" height="62" rx="12" fill="#8961e8"/>
+        <rect x="-49" y="-33" width="89" height="62" rx="12" fill="#bea6ff"/>
+        <path d="M-33-33v62m56-62v62"/>
+        <rect x="-28" y="-16" width="28" height="21" rx="2" fill="#fffaf1" transform="rotate(15 -14 -6)" stroke-width="1.8"/>
+        <path d="m-25-4 8-6 4 7 4-3 4 8Z" fill="#6c47c6" stroke="none"/>
+        <circle cx="-8" cy="-9" r="2.5" stroke="none" fill="#ff904d"/>
+        <g transform="translate(12 9) rotate(13)" stroke-width="1.7">
+          <circle r="12" fill="#ffab73"/>
+          <path d="M-4-3v2m8-2v2M-5 3q5 6 10 0" fill="none"/>
+        </g>
+      </g>
+      <path d="m25-54 39-15-16 35-6-14Z" fill="#fff" stroke="#22222c" stroke-width="2.3" stroke-linejoin="round"/>
+      <path d="m42-48 22-21" stroke="#22222c" stroke-width="2"/>
+    </g>
+  </g>
+
+  <g id="bills">
+    <rect x="1046" y="761" width="398" height="201" rx="24" fill="#fff" stroke="#e8e8ee"/>
+    <text x="1074" y="803" font-size="19" font-weight="bold">近期待付</text>
+    <use xlink:href="#link" x="1406" y="796" stroke="#626372"/>
+    <path d="M1074 885h342" stroke="#edecf2"/>
+    <g transform="translate(0 852)">
+      <rect x="1074" y="-21" width="44" height="42" rx="11" fill="#f0ebfe"/>
+      <path d="M1088 6v-12l15-3v12m-15 0q-9-2-8 4 1 4 8 0Zm15-3q-9-2-8 4 1 4 8 0Z" transform="translate(4 0) scale(1)" stroke="#704abb" stroke-width="1.9" stroke-linejoin="round" fill="none"/>
+      <text x="1132" y="-3" font-weight="bold">音乐会员</text>
+      <text x="1132" y="17" font-size="13" fill="#727382">12 月 30 日扣款</text>
+      <text x="1416" y="6" font-family="Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="end">¥ 18.00</text>
+    </g>
+    <g transform="translate(0 918)">
+      <rect x="1074" y="-21" width="44" height="42" rx="11" fill="#e6f0ff"/>
+      <path d="M1087 7a5 5 0 0 1-1-10 8 8 0 0 1 16-1 5.6 5.6 0 0 1 1 11Z" fill="none" stroke="#436fbe" stroke-width="2"/>
+      <text x="1132" y="-3" font-weight="bold">云存储空间</text>
+      <text x="1132" y="17" font-size="13" fill="#727382">12 月 31 日扣款</text>
+      <text x="1416" y="6" font-family="Arial, sans-serif" font-size="17" font-weight="bold" text-anchor="end">¥ 12.00</text>
+    </g>
+  </g>
+  <g id="entry-view">
+    <rect width="1480" height="1000" fill="#12121d" opacity=".47"/>
+    <rect x="418" y="85" width="644" height="830" rx="24" fill="#fff" stroke="#e8e8ee"/>
+    <text x="457" y="145" font-size="26" font-weight="bold">记一笔</text>
+    <circle cx="1003" cy="135" r="19" fill="#f5f5f9" stroke="none" stroke-width="1"/>
+    <path d="M997 129l12 12m0-12-12 12" fill="none" stroke="#1c1d23" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="457" y="177" width="566" height="42" rx="13" fill="#f2f2f7" stroke="none"/>
+    <rect x="461" y="181" width="186" height="34" rx="10" fill="#fff" stroke="#e2e2eb"/>
+    <text x="554" y="203" font-size="14" font-weight="bold" text-anchor="middle">支出</text>
+    <text x="740" y="203" font-size="14" fill="#686978" text-anchor="middle">收入</text>
+    <text x="926" y="203" font-size="14" fill="#686978" text-anchor="middle">转账</text>
+    <rect x="457" y="243" width="566" height="119" rx="18" fill="#f1ecff" stroke="none"/>
+    <text x="479" y="280" font-size="15" fill="#6046ac" font-weight="bold">支出金额</text>
+    <text x="478" y="337" font-size="44" font-weight="bold" font-family="Arial, sans-serif">¥ 36.00</text>
+    <path d="M647 301v40" fill="none" stroke="#7650ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="927" y="291" width="72" height="26" rx="8" fill="#fff" stroke="none"/>
+    <text x="963" y="309" font-size="13" fill="#6642bf" font-weight="bold" text-anchor="middle">人民币</text>
+    <text x="457" y="409" font-size="17" font-weight="bold">选择类别</text>
+    <text x="1022" y="408" font-size="14" fill="#7650ea" font-weight="bold" text-anchor="end">管理类别</text>
+    <g transform="translate(457 431)">
+    <rect x="0" y="0" width="85" height="93" rx="15" fill="#ede8ff" stroke="#7650ea"/>
+    <g transform="translate(42.5 33) scale(1)">
+    <circle cx="0" cy="0" r="20" fill="#ffe3ec" stroke="none" stroke-width="1"/>
+    <path d="M-10-2h20Q9 8 0 8T-10-2ZM-5 10H5M-5-6q-2-2 0-5m5 5q-2-2 0-5m5 5q-2-2 0-5" fill="none" stroke="#1c1d23" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="42.5" y="77" font-size="15" fill="#7650ea" font-weight="bold" text-anchor="middle">餐饮</text>
+    <circle cx="75" cy="9" r="10" fill="#7650ea" stroke="none" stroke-width="1"/>
+    <path d="M71 9l3 3 5-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g transform="translate(553 431)">
+    <rect x="0" y="0" width="85" height="93" rx="15" fill="#fff" stroke="#e8e8ee"/>
+    <g transform="translate(42.5 33) scale(1)">
+    <circle cx="0" cy="0" r="20" fill="#e4edff" stroke="none" stroke-width="1"/>
+    <path d="M-8-7q0-3 3-3H5q3 0 3 3V4q0 3-3 3H-5q-3 0-3-3ZM-8 0H8M-4 4h1m6 0h1m-8 3-3 4M4 7l3 4M-2-6h4" fill="none" stroke="#1c1d23" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="42.5" y="77" font-size="15" text-anchor="middle">交通</text>
+    </g>
+    <g transform="translate(649 431)">
+    <rect x="0" y="0" width="85" height="93" rx="15" fill="#fff" stroke="#e8e8ee"/>
+    <g transform="translate(42.5 33) scale(1)">
+    <circle cx="0" cy="0" r="20" fill="#eee7ff" stroke="none" stroke-width="1"/>
+    <path d="M-8-5H8l2 15h-20ZM-4-3v-3a4 4 0 0 1 8 0v3M-3 2q3 5 6 0" fill="none" stroke="#1c1d23" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="42.5" y="77" font-size="15" text-anchor="middle">日用</text>
+    </g>
+    <g transform="translate(745 431)">
+    <rect x="0" y="0" width="85" height="93" rx="15" fill="#fff" stroke="#e8e8ee"/>
+    <g transform="translate(42.5 33) scale(1)">
+    <circle cx="0" cy="0" r="20" fill="#eae3ff" stroke="none" stroke-width="1"/>
+    <path d="M-11-1 0-10 11-1M-8-3V9h6V2h4v7h6V-3" fill="none" stroke="#1c1d23" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="42.5" y="77" font-size="15" text-anchor="middle">居住</text>
+    </g>
+    <g transform="translate(841 431)">
+    <rect x="0" y="0" width="85" height="93" rx="15" fill="#fff" stroke="#e8e8ee"/>
+    <g transform="translate(42.5 33) scale(1)">
+    <circle cx="0" cy="0" r="20" fill="#ffe0ec" stroke="none" stroke-width="1"/>
+    <path d="M-10-8H10V8H-10ZM-3-4 4 0-3 4Z" fill="none" stroke="#1c1d23" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="42.5" y="77" font-size="15" text-anchor="middle">娱乐</text>
+    </g>
+    <g transform="translate(937 431)">
+    <rect x="0" y="0" width="85" height="93" rx="15" fill="#fff" stroke="#e8e8ee"/>
+    <g transform="translate(42.5 33) scale(1)">
+    <circle cx="0" cy="0" r="20" fill="#e9e9f1" stroke="none" stroke-width="1"/>
+    <path d="M-10-8H-2V0H-10ZM2-8H10V0H2ZM-10 4h8m-8 5h8m4-5h8m-8 5h8" fill="none" stroke="#1c1d23" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="42.5" y="77" font-size="15" text-anchor="middle">其他</text>
+    </g>
+    <text x="457" y="574" font-size="16" font-weight="bold">付款账户</text>
+    <text x="750" y="574" font-size="16" font-weight="bold">交易日期</text>
+    <rect x="457" y="592" width="272" height="55" rx="13" fill="#fff" stroke="#dddde6"/>
+    <g transform="translate(488 619) scale(0.825)">
+    <circle cx="0" cy="0" r="20" fill="#ede8ff" stroke="none" stroke-width="1"/>
+    <path d="M-10-7H10V7H-10ZM-10-2h20M-6 3h3" fill="none" stroke="#1c1d23" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="515" y="625" font-size="15">日常消费卡</text>
+    <g transform="translate(707 619) rotate(90) scale(.85)">
+    <use xlink:href="#next" stroke="#686978"/>
+    </g>
+    <rect x="750" y="592" width="273" height="55" rx="13" fill="#fff" stroke="#dddde6"/>
+    <g transform="translate(779 619) scale(0.825)">
+    <circle cx="0" cy="0" r="20" fill="#f5f5f9" stroke="none" stroke-width="1"/>
+    <path d="M-9-7H9V9H-9ZM-5-10v6m10-6v6M-9-1H9M-5 4h2m5 0h2" fill="none" stroke="#1c1d23" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="807" y="625" font-size="15">2026 年 12 月 29 日</text>
+    <g transform="translate(1002 619) rotate(90) scale(.85)">
+    <use xlink:href="#next" stroke="#686978"/>
+    </g>
+    <text x="457" y="697" font-size="16" font-weight="bold">交易名称</text>
+    <rect x="457" y="715" width="566" height="54" rx="13" fill="#fff" stroke="#dddde6"/>
+    <text x="475" y="748" font-size="16">工作午餐</text>
+    <path d="M457 807h566" fill="none" stroke="#e8e8ee" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="457" y="832" width="147" height="50" rx="12" fill="#fff" stroke="#e8e8ee"/>
+    <text x="530.5" y="862.5" font-size="15" font-weight="bold" text-anchor="middle">取消</text>
+    <rect x="620" y="832" width="403" height="50" rx="12" fill="#1c1d23" stroke="none"/>
+    <text x="821.5" y="862.5" font-size="15" fill="#fff" font-weight="bold" text-anchor="middle">保存支出</text>
+  </g>
+</svg>

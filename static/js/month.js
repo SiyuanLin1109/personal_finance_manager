@@ -14,7 +14,7 @@ function selectMonth(year, month) {
   const value = String(year).padStart(4, "0") + "-" + String(month).padStart(2, "0");
   selectedMonth.dateTime = value;
   selectedMonth.textContent = `${year} 年 ${month} 月`;
-  document.title = `个人账本 · ${selectedMonth.textContent}`;
+  document.title = `星球账本 · ${selectedMonth.textContent}`;
   previousMonth.disabled = value === "0001-01";
   nextMonth.disabled = value === "9999-12";
   picker.hidePopover();
